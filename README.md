@@ -1,7 +1,7 @@
 # Ledger Lint
 
 An AI agent that turns a messy bank/card export (mixed date formats, `($1,234.00)` vs `381.87 DR` amounts,
-re-imported duplicates, footer junk, 25 spellings of "Amazon") into a clean, categorized bookkeeping workbook.
+re-imported duplicates, footer junk, four spellings of "Amazon") into a clean, categorized bookkeeping workbook.
 
 The model (Gemini 3.5 Flash-Lite) decides *what* to do; deterministic Python tools do every piece of arithmetic,
 so numbers are never hallucinated. Every run is traced end to end with **Sentry Agent Tracing**:
