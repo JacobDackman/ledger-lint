@@ -86,7 +86,7 @@ def enrich(run):
 
 SET_OF = {"holdout2r": "holdout2", "holdout2fl": "holdout2", "gate5": "holdout2", "ablation5": "holdout2-norule",
           "ablation5fl": "holdout2-norule",
-          "dev4": "dev", "dev5": "dev", "smoke5": "smoke", "smoke6": "smoke", "exp6": "exp6"}
+          "dev4": "dev", "dev5": "dev", "smoke5": "smoke", "smoke6": "smoke", "exp6": "exp6", "exp6r": "exp6"}
 
 
 def group_key(r):

@@ -1,0 +1,14 @@
+{
+ "approved_by": "Dana Whitfield (owner)",
+ "exceptions": [
+  {
+   "id": "V1",
+   "description": "STRIPE PAYOUT",
+   "direction": "out",
+   "category": "Income",
+   "amount": 384.03,
+   "date": "2026-05-25",
+   "reason": "customer chargeback reversing the 2026-05-17 deposit; books against Income"
+  }
+ ]
+}

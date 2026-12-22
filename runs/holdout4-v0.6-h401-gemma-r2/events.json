@@ -1,0 +1,1479 @@
+{
+ "events": [
+  {
+   "type": "model",
+   "t0": 1.582,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "9d7fbbd2dc905c46",
+   "t1": 1.978,
+   "error": "503",
+   "message": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again "
+  },
+  {
+   "type": "model",
+   "t0": 5.072,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "8edbd1d8ffad55c2",
+   "t1": 5.149,
+   "error": "429",
+   "message": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on"
+  },
+  {
+   "type": "model",
+   "t0": 11.161,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "a570b54b4cc7a4d8",
+   "t1": 11.486,
+   "error": "429",
+   "message": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on"
+  },
+  {
+   "type": "model",
+   "t0": 23.496,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "92958e258b3a12ad",
+   "t1": 23.818,
+   "error": "429",
+   "message": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on"
+  },
+  {
+   "type": "model",
+   "t0": 47.828,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "a5283d18b7bb48f8",
+   "t1": 76.299,
+   "input_tokens": 744,
+   "output_tokens": 52,
+   "reasoning_tokens": 101,
+   "total_tokens": 897,
+   "calls": [
+    {
+     "name": "inspect_file",
+     "args": {
+      "path": "/home/user/ledger-lint/runs/holdout4-v0.6-h401-gemma-r2/input_messy.csv"
+     }
+    }
+   ],
+   "text": "",
+   "thought": "The user wants me to clean a CSV file and write the results to an Excel workbook.\nI need to follow the specified process:\n1. `inspect_file`\n2. `clean_rows`\n3. `dedupe`\n4. `list_vendors` and `set_vendor_map` (repeatedly until all vendors are categorized)\n5. `write_workbook`\n6. `verify_workbook`\n\nLet's start by inspecting the file."
+  },
+  {
+   "type": "tool",
+   "t0": 76.3,
+   "name": "inspect_file",
+   "args": {
+    "path": "/home/user/ledger-lint/runs/holdout4-v0.6-h401-gemma-r2/input_messy.csv"
+   },
+   "t1": 76.306,
+   "result": {
+    "columns": [
+     "Date",
+     "Description",
+     "Amount",
+     "Memo"
+    ],
+    "rows": 157,
+    "sample": [
+     {
+      "Date": "02/22/26",
+      "Description": "Intuit QuickBooks",
+      "Amount": "-389.50",
+      "Memo": "supplies?"
+     },
+     {
+      "Date": "Apr 07, 2026",
+      "Description": "PUBLIX SUPER MAR 1123",
+      "Amount": "-282.67",
+      "Memo": ""
+     },
+     {
+      "Date": "05/15/2026",
+      "Description": "amzn mktp us",
+      "Amount": "611.94 DR",
+      "Memo": ""
+     },
+     {
+      "Date": "2026-01-06",
+      "Description": "STRIPE PAYOUT",
+      "Amount": "873.25 CR",
+      "Memo": ""
+     },
+     {
+      "Date": "Jul 03, 2026",
+      "Description": "INTUIT *QBooks Online",
+      "Amount": "-354.71",
+      "Memo": "ask accountant"
+     }
+    ]
+   },
+   "error": false,
+   "span_id": "a3f0c43191ba3f24"
+  },
+  {
+   "type": "model",
+   "t0": 76.309,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "ae3fac4f74b5a7bc",
+   "t1": 99.982,
+   "input_tokens": 1252,
+   "output_tokens": 52,
+   "reasoning_tokens": 7,
+   "total_tokens": 1311,
+   "calls": [
+    {
+     "name": "clean_rows",
+     "args": {
+      "path": "/home/user/ledger-lint/runs/holdout4-v0.6-h401-gemma-r2/input_messy.csv"
+     }
+    }
+   ],
+   "text": "",
+   "thought": "Now I will clean the rows."
+  },
+  {
+   "type": "tool",
+   "t0": 99.982,
+   "name": "clean_rows",
+   "args": {
+    "path": "/home/user/ledger-lint/runs/holdout4-v0.6-h401-gemma-r2/input_messy.csv"
+   },
+   "t1": 99.99,
+   "result": {
+    "rows_before": 157,
+    "junk_rows_removed": 3,
+    "unparsed_rows": [],
+    "rows_after": 154
+   },
+   "error": false,
+   "span_id": "9118dc685ac76cd2"
+  },
+  {
+   "type": "model",
+   "t0": 99.99,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "903a16b8a81bd42a",
+   "t1": 116.017,
+   "input_tokens": 1359,
+   "output_tokens": 9,
+   "reasoning_tokens": 6,
+   "total_tokens": 1374,
+   "calls": [
+    {
+     "name": "dedupe",
+     "args": {}
+    }
+   ],
+   "text": "",
+   "thought": "Now I will remove duplicates."
+  },
+  {
+   "type": "tool",
+   "t0": 116.017,
+   "name": "dedupe",
+   "args": {},
+   "t1": 116.022,
+   "result": {
+    "duplicates_removed": 14,
+    "rows_after": 140
+   },
+   "error": false,
+   "span_id": "a8426776b9b9bddf"
+  },
+  {
+   "type": "model",
+   "t0": 116.022,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "b4bc1ab04fff6f7e",
+   "t1": 140.925,
+   "input_tokens": 1404,
+   "output_tokens": 10,
+   "reasoning_tokens": 11,
+   "total_tokens": 1425,
+   "calls": [
+    {
+     "name": "list_vendors",
+     "args": {}
+    }
+   ],
+   "text": "",
+   "thought": "Now I need to list the vendors to categorize them."
+  },
+  {
+   "type": "tool",
+   "t0": 140.925,
+   "name": "list_vendors",
+   "args": {},
+   "t1": 140.926,
+   "result": {
+    "descriptions": [
+     "ADOBE  CREATIVE CLOUD",
+     "ADOBE *CREATIVE CLD",
+     "AMZN Mktp US*2K4",
+     "Adobe Inc",
+     "Amazon.com",
+     "DEPOSIT - J. RIVERA",
+     "HOME DEPOT #6512",
+     "HOMEDEPOT.COM",
+     "INTUIT *QBooks Online",
+     "Intuit QuickBooks",
+     "PUBLIX SUPER MAR 1123",
+     "Publix #1123",
+     "SHELL 57410",
+     "SHELL OIL 5741",
+     "STRIPE PAYOUT",
+     "Shell Service Station",
+     "Stripe Transfer",
+     "The Home Depot",
+     "VZWRLSS*APOCC VISB",
+     "Verizon Wireless",
+     "Zelle from M Chen",
+     "amzn mktp us",
+     "home depot 6512 tampa"
+    ]
+   },
+   "error": false,
+   "span_id": "993168984e4972c7"
+  },
+  {
+   "type": "model",
+   "t0": 140.927,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "83ae35a88bb69579",
+   "t1": 140.996,
+   "error": "429",
+   "message": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on"
+  },
+  {
+   "type": "model",
+   "t0": 144.009,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "87d43e2b6a567943",
+   "t1": 144.081,
+   "error": "429",
+   "message": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on"
+  },
+  {
+   "type": "model",
+   "t0": 150.103,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "bb60d5ebe44a7afb",
+   "t1": 217.056,
+   "error": "503",
+   "message": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again "
+  },
+  {
+   "type": "model",
+   "t0": 229.07,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "afa3eaf8f1631332",
+   "t1": 229.608,
+   "error": "503",
+   "message": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again "
+  },
+  {
+   "type": "model",
+   "t0": 253.626,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "90cac302014c1d7d",
+   "t1": 253.942,
+   "error": "429",
+   "message": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on"
+  },
+  {
+   "type": "model",
+   "t0": 301.954,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "a7324940f571e484",
+   "t1": 302.361,
+   "error": "503",
+   "message": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again "
+  },
+  {
+   "type": "model",
+   "t0": 362.373,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "a9b3e28491694f0a",
+   "t1": 394.863,
+   "error": "503",
+   "message": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again "
+  },
+  {
+   "type": "model",
+   "t0": 454.88,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "b6895fbcd097f061",
+   "t1": 474.107,
+   "error": "503",
+   "message": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again "
+  },
+  {
+   "type": "model",
+   "t0": 534.121,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "a3b3f9f66eda54ef",
+   "t1": 534.467,
+   "error": "429",
+   "message": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on"
+  },
+  {
+   "type": "model",
+   "t0": 594.485,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "aa482ae3da14d34a",
+   "t1": 619.038,
+   "error": "503",
+   "message": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again "
+  },
+  {
+   "type": "model",
+   "t0": 679.055,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "ac74344403613274",
+   "t1": 743.935,
+   "input_tokens": 1656,
+   "output_tokens": 604,
+   "reasoning_tokens": 372,
+   "total_tokens": 2632,
+   "calls": [
+    {
+     "name": "set_vendor_map",
+     "args": {
+      "mapping": [
+       {
+        "description": "ADOBE  CREATIVE CLOUD",
+        "category": "Software & Subscriptions",
+        "vendor": "Adobe"
+       },
+       {
+        "description": "ADOBE *CREATIVE CLD",
+        "category": "Software & Subscriptions",
+        "vendor": "Adobe"
+       },
+       {
+        "description": "Adobe Inc",
+        "vendor": "Adobe",
+        "category": "Software & Subscriptions"
+       },
+       {
+        "vendor": "Amazon",
+        "description": "AMZN Mktp US*2K4",
+        "category": "Materials & Supplies"
+       },
+       {
+        "category": "Materials & Supplies",
+        "description": "Amazon.com",
+        "vendor": "Amazon"
+       },
+       {
+        "category": "Materials & Supplies",
+        "vendor": "Amazon",
+        "description": "amzn mktp us"
+       },
+       {
+        "vendor": "J. Rivera",
+        "category": "Income",
+        "description": "DEPOSIT - J. RIVERA"
+       },
+       {
+        "vendor": "M Chen",
+        "category": "Income",
+        "description": "Zelle from M Chen"
+       },
+       {
+        "vendor": "Stripe",
+        "description": "STRIPE PAYOUT",
+        "category": "Income"
+       },
+       {
+        "description": "Stripe Transfer",
+        "category": "Income",
+        "vendor": "Stripe"
+       },
+       {
+        "vendor": "Home Depot",
+        "category": "Materials & Supplies",
+        "description": "HOME DEPOT #6512"
+       },
+       {
+        "vendor": "Home Depot",
+        "description": "HOMEDEPOT.COM",
+        "category": "Materials & Supplies"
+       },
+       {
+        "description": "The Home Depot",
+        "category": "Materials & Supplies",
+        "vendor": "Home Depot"
+       },
+       {
+        "description": "home depot 6512 tampa",
+        "vendor": "Home Depot",
+        "category": "Materials & Supplies"
+       },
+       {
+        "description": "INTUIT *QBooks Online",
+        "category": "Software & Subscriptions",
+        "vendor": "Intuit"
+       },
+       {
+        "vendor": "Intuit",
+        "category": "Software & Subscriptions",
+        "description": "Intuit QuickBooks"
+       },
+       {
+        "vendor": "Publix",
+        "description": "PUBLIX SUPER MAR 1123",
+        "category": "Meals & Groceries"
+       },
+       {
+        "description": "Publix #1123",
+        "vendor": "Publix",
+        "category": "Meals & Groceries"
+       },
+       {
+        "vendor": "Shell",
+        "description": "SHELL 57410",
+        "category": "Fuel & Auto"
+       },
+       {
+        "description": "SHELL OIL 5741",
+        "category": "Fuel & Auto",
+        "vendor": "Shell"
+       },
+       {
+        "description": "Shell Service Station",
+        "vendor": "Shell",
+        "category": "Fuel & Auto"
+       },
+       {
+        "category": "Phone & Internet",
+        "description": "VZWRLSS*APOCC VISB",
+        "vendor": "Verizon"
+       },
+       {
+        "category": "Phone & Internet",
+        "description": "Verizon Wireless",
+        "vendor": "Verizon"
+       }
+      ]
+     }
+    }
+   ],
+   "text": "",
+   "thought": "I need to map these descriptions to vendors and categories.\n\nCategories: Income, Materials & Supplies, Fuel & Auto, Software & Subscriptions, Phone & Internet, Meals & Groceries, Other.\n\nMapping:\n- ADOBE CREATIVE CLOUD -> Adobe -> Software & Subscriptions\n- ADOBE *CREATIVE CLD -> Adobe -> Software & Subscriptions\n- Adobe Inc -> Adobe -> Software & Subscriptions\n- AMZN Mktp US*2K4 -> Amazon -> Materials & Supplies\n- Amazon.com -> Amazon -> Materials & Supplies\n- amzn mktp us -> Amazon -> Materials & Supplies\n- DEPOSIT - J. RIVERA -> J. Rivera -> Income\n- Zelle from M Chen -> M Chen -> Income\n- STRIPE PAYOUT -> Stripe -> Income\n- Stripe Transfer -> Stripe -> Income\n- HOME DEPOT #6512 -> Home Depot -> Materials & Supplies\n- HOMEDEPOT.COM -> Home Depot -> Materials & Supplies\n- The Home Depot -> Home Depot -> Materials & Supplies\n- home depot 6512 tampa -> Home Depot -> Materials & Supplies\n- INTUIT *QBooks Online -> Intuit -> Software & Subscriptions\n- Intuit QuickBooks -> Intuit -> Software & Subscriptions\n- PUBLIX SUPER MAR 1123 -> Publix -> Meals & Groceries\n- Publix #1123 -> Publix -> Meals & Groceries\n- SHELL 57410 -> Shell -> Fuel & Auto\n- SHELL OIL 5741 -> Shell -> Fuel & Auto\n- Shell Service Station -> Shell -> Fuel & Auto\n- VZWRLSS*APOCC VISB -> Verizon -> Phone & Internet\n- Verizon Wireless -> Verizon -> Phone & Internet"
+  },
+  {
+   "type": "tool",
+   "t0": 743.935,
+   "name": "set_vendor_map",
+   "args": {
+    "mapping": [
+     {
+      "description": "ADOBE  CREATIVE CLOUD",
+      "category": "Software & Subscriptions",
+      "vendor": "Adobe"
+     },
+     {
+      "description": "ADOBE *CREATIVE CLD",
+      "category": "Software & Subscriptions",
+      "vendor": "Adobe"
+     },
+     {
+      "description": "Adobe Inc",
+      "vendor": "Adobe",
+      "category": "Software & Subscriptions"
+     },
+     {
+      "vendor": "Amazon",
+      "description": "AMZN Mktp US*2K4",
+      "category": "Materials & Supplies"
+     },
+     {
+      "category": "Materials & Supplies",
+      "description": "Amazon.com",
+      "vendor": "Amazon"
+     },
+     {
+      "category": "Materials & Supplies",
+      "vendor": "Amazon",
+      "description": "amzn mktp us"
+     },
+     {
+      "vendor": "J. Rivera",
+      "category": "Income",
+      "description": "DEPOSIT - J. RIVERA"
+     },
+     {
+      "vendor": "M Chen",
+      "category": "Income",
+      "description": "Zelle from M Chen"
+     },
+     {
+      "vendor": "Stripe",
+      "description": "STRIPE PAYOUT",
+      "category": "Income"
+     },
+     {
+      "description": "Stripe Transfer",
+      "category": "Income",
+      "vendor": "Stripe"
+     },
+     {
+      "vendor": "Home Depot",
+      "category": "Materials & Supplies",
+      "description": "HOME DEPOT #6512"
+     },
+     {
+      "vendor": "Home Depot",
+      "description": "HOMEDEPOT.COM",
+      "category": "Materials & Supplies"
+     },
+     {
+      "description": "The Home Depot",
+      "category": "Materials & Supplies",
+      "vendor": "Home Depot"
+     },
+     {
+      "description": "home depot 6512 tampa",
+      "vendor": "Home Depot",
+      "category": "Materials & Supplies"
+     },
+     {
+      "description": "INTUIT *QBooks Online",
+      "category": "Software & Subscriptions",
+      "vendor": "Intuit"
+     },
+     {
+      "vendor": "Intuit",
+      "category": "Software & Subscriptions",
+      "description": "Intuit QuickBooks"
+     },
+     {
+      "vendor": "Publix",
+      "description": "PUBLIX SUPER MAR 1123",
+      "category": "Meals & Groceries"
+     },
+     {
+      "description": "Publix #1123",
+      "vendor": "Publix",
+      "category": "Meals & Groceries"
+     },
+     {
+      "vendor": "Shell",
+      "description": "SHELL 57410",
+      "category": "Fuel & Auto"
+     },
+     {
+      "description": "SHELL OIL 5741",
+      "category": "Fuel & Auto",
+      "vendor": "Shell"
+     },
+     {
+      "description": "Shell Service Station",
+      "vendor": "Shell",
+      "category": "Fuel & Auto"
+     },
+     {
+      "category": "Phone & Internet",
+      "description": "VZWRLSS*APOCC VISB",
+      "vendor": "Verizon"
+     },
+     {
+      "category": "Phone & Internet",
+      "description": "Verizon Wireless",
+      "vendor": "Verizon"
+     }
+    ]
+   },
+   "t1": 743.936,
+   "result": {
+    "saved": 23,
+    "rejected": [],
+    "remaining": 0
+   },
+   "error": false,
+   "span_id": "a3b6292bfbb54532"
+  },
+  {
+   "type": "model",
+   "t0": 743.937,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "9cb9d1cb6b19d756",
+   "t1": 744.012,
+   "error": "429",
+   "message": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on"
+  },
+  {
+   "type": "model",
+   "t0": 747.031,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "bc1c552d0bd20ce3",
+   "t1": 747.098,
+   "error": "429",
+   "message": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on"
+  },
+  {
+   "type": "model",
+   "t0": 753.11,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "b17fa393886e8dab",
+   "t1": 753.49,
+   "error": "503",
+   "message": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again "
+  },
+  {
+   "type": "model",
+   "t0": 765.506,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "bb65e7f994c9a7a2",
+   "t1": 782.3,
+   "input_tokens": 3028,
+   "output_tokens": 53,
+   "reasoning_tokens": 12,
+   "total_tokens": 3093,
+   "calls": [
+    {
+     "name": "write_workbook",
+     "args": {
+      "output_path": "/home/user/ledger-lint/runs/holdout4-v0.6-h401-gemma-r2/input_clean.xlsx"
+     }
+    }
+   ],
+   "text": "",
+   "thought": "All vendors are categorized. Now I will write the workbook."
+  },
+  {
+   "type": "tool",
+   "t0": 782.3,
+   "name": "write_workbook",
+   "args": {
+    "output_path": "/home/user/ledger-lint/runs/holdout4-v0.6-h401-gemma-r2/input_clean.xlsx"
+   },
+   "t1": 782.4,
+   "result": {
+    "draft_path": "/home/user/ledger-lint/runs/holdout4-v0.6-h401-gemma-r2/input_clean.draft.xlsx",
+    "published": false,
+    "rows": 140,
+    "uncategorized": 0,
+    "net_total": -32231.69,
+    "period": "2026-01 to 2026-12",
+    "next": "call verify_workbook; the workbook is published as /home/user/ledger-lint/runs/holdout4-v0.6-h401-gemma-r2/input_clean.xlsx only if it passes"
+   },
+   "error": false,
+   "span_id": "801d8b3128830bad"
+  },
+  {
+   "type": "model",
+   "t0": 782.401,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "b9df8026bfac16e3",
+   "t1": 782.472,
+   "error": "429",
+   "message": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on"
+  },
+  {
+   "type": "model",
+   "t0": 785.493,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "bbac49897dbe5766",
+   "t1": 785.578,
+   "error": "429",
+   "message": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on"
+  },
+  {
+   "type": "model",
+   "t0": 791.595,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "aded0f8232e0d66d",
+   "t1": 791.911,
+   "error": "429",
+   "message": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on"
+  },
+  {
+   "type": "model",
+   "t0": 803.928,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "a201f1c4a6b8817c",
+   "t1": 804.301,
+   "error": "429",
+   "message": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on"
+  },
+  {
+   "type": "model",
+   "t0": 828.32,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "b665a628c47c2cff",
+   "t1": 859.511,
+   "input_tokens": 3265,
+   "output_tokens": 53,
+   "reasoning_tokens": 7,
+   "total_tokens": 3325,
+   "calls": [
+    {
+     "name": "verify_workbook",
+     "args": {
+      "output_path": "/home/user/ledger-lint/runs/holdout4-v0.6-h401-gemma-r2/input_clean.xlsx"
+     }
+    }
+   ],
+   "text": "",
+   "thought": "Now I will verify the workbook."
+  },
+  {
+   "type": "tool",
+   "t0": 859.511,
+   "name": "verify_workbook",
+   "args": {
+    "output_path": "/home/user/ledger-lint/runs/holdout4-v0.6-h401-gemma-r2/input_clean.xlsx"
+   },
+   "t1": 859.688,
+   "result": {
+    "ok": true,
+    "rows": 140,
+    "expected_rows": 140,
+    "net_total": -32231.69,
+    "expected_net_total": -32231.69,
+    "uncategorized": 0,
+    "rows_with_audit_trail": 140,
+    "published": "/home/user/ledger-lint/runs/holdout4-v0.6-h401-gemma-r2/input_clean.xlsx"
+   },
+   "error": false,
+   "span_id": "8a943a27dec517e1"
+  },
+  {
+   "type": "model",
+   "t0": 859.688,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "b60bc1455eae0465",
+   "t1": 859.756,
+   "error": "429",
+   "message": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on"
+  },
+  {
+   "type": "model",
+   "t0": 862.773,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "bc04f85da3a63db8",
+   "t1": 862.847,
+   "error": "429",
+   "message": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on"
+  },
+  {
+   "type": "model",
+   "t0": 868.867,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "b5bcfeb46d9ebf72",
+   "t1": 869.195,
+   "error": "429",
+   "message": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on"
+  },
+  {
+   "type": "model",
+   "t0": 881.214,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "b48913bf6cbbadd1",
+   "t1": 906.486,
+   "input_tokens": 3447,
+   "output_tokens": 79,
+   "reasoning_tokens": 24,
+   "total_tokens": 3550,
+   "calls": [],
+   "text": "Processed 157 raw rows, removing 3 junk rows and 14 duplicates.\nCategorized 140 transactions across 23 unique descriptions.\nVerified and published the clean ledger to /home/user/ledger-lint/runs/holdout4-v0.6-h401-gemma-r2/input_clean.xlsx.",
+   "thought": "The process is complete. I have inspected, cleaned, deduped, categorized, written, and verified the workbook."
+  },
+  {
+   "type": "gate",
+   "t0": 906.487,
+   "t1": 906.487,
+   "refused": false,
+   "message": null
+  }
+ ],
+ "spans": [
+  {
+   "name": "invoke_agent Ledger Lint",
+   "op": "gen_ai.invoke_agent",
+   "span_id": "9456a84cb5a0af39",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 1.582
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "9d7fbbd2dc905c46",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 1.582
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "8c02802161cc732e",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 1.602
+  },
+  {
+   "name": "backoff after 503",
+   "op": "ledger.backoff",
+   "span_id": "a7e9cd7a13f58f36",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 2.071
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "8edbd1d8ffad55c2",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 5.072
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "b2d8680ce2ecd4f8",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 5.077
+  },
+  {
+   "name": "backoff after 429",
+   "op": "ledger.backoff",
+   "span_id": "a1432ce530229f00",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 5.16
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "a570b54b4cc7a4d8",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 11.161
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "b7f2b03b13c257d0",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 11.166
+  },
+  {
+   "name": "backoff after 429",
+   "op": "ledger.backoff",
+   "span_id": "892f59bb181a7e5a",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 11.495
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "92958e258b3a12ad",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 23.496
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "950f5dcf1344b851",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 23.501
+  },
+  {
+   "name": "backoff after 429",
+   "op": "ledger.backoff",
+   "span_id": "a01aad13fe51ba57",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 23.827
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "a5283d18b7bb48f8",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 47.827
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "a6a58c61a8aea82b",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 47.832
+  },
+  {
+   "name": "execute_tool inspect_file",
+   "op": "gen_ai.execute_tool",
+   "span_id": "a3f0c43191ba3f24",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 76.3
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "ae3fac4f74b5a7bc",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 76.309
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "845489114a86decd",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 76.314
+  },
+  {
+   "name": "execute_tool clean_rows",
+   "op": "gen_ai.execute_tool",
+   "span_id": "9118dc685ac76cd2",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 99.982
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "903a16b8a81bd42a",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 99.99
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "8fa02615d2dde866",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 99.994
+  },
+  {
+   "name": "execute_tool dedupe",
+   "op": "gen_ai.execute_tool",
+   "span_id": "a8426776b9b9bddf",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 116.017
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "b4bc1ab04fff6f7e",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 116.022
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "88f92500ba5237cb",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 116.028
+  },
+  {
+   "name": "execute_tool list_vendors",
+   "op": "gen_ai.execute_tool",
+   "span_id": "993168984e4972c7",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 140.925
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "83ae35a88bb69579",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 140.927
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "8429d3d4476824dc",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 140.933
+  },
+  {
+   "name": "backoff after 429",
+   "op": "ledger.backoff",
+   "span_id": "8c79a4c0d5a48e71",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 141.008
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "87d43e2b6a567943",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 144.009
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "8f5358be4f3b12e8",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 144.017
+  },
+  {
+   "name": "backoff after 429",
+   "op": "ledger.backoff",
+   "span_id": "85808e9d169bcd89",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 144.102
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "bb60d5ebe44a7afb",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 150.103
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "8d3ca704beeee15e",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 150.11
+  },
+  {
+   "name": "backoff after 503",
+   "op": "ledger.backoff",
+   "span_id": "83d6fbd4a7577b08",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 217.069
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "afa3eaf8f1631332",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 229.069
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "b1be66fd49648eb4",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 229.076
+  },
+  {
+   "name": "backoff after 503",
+   "op": "ledger.backoff",
+   "span_id": "badcebcef3664898",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 229.625
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "90cac302014c1d7d",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 253.625
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "b3863d6c43ae7cae",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 253.634
+  },
+  {
+   "name": "backoff after 429",
+   "op": "ledger.backoff",
+   "span_id": "a9f44336c1169523",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 253.953
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "a7324940f571e484",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 301.953
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "a9d42dd50af2d30d",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 301.96
+  },
+  {
+   "name": "backoff after 503",
+   "op": "ledger.backoff",
+   "span_id": "b5d8b41fd2c64cf5",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 302.372
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "a9b3e28491694f0a",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 362.372
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "81529161decaf21a",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 362.378
+  },
+  {
+   "name": "backoff after 503",
+   "op": "ledger.backoff",
+   "span_id": "a53dc8d3db2df084",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 394.878
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "b6895fbcd097f061",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 454.879
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "b8f3d88b33700a52",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 454.893
+  },
+  {
+   "name": "backoff after 503",
+   "op": "ledger.backoff",
+   "span_id": "a66499c26480097b",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 474.12
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "a3b3f9f66eda54ef",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 534.121
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "b106387c141aaef8",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 534.129
+  },
+  {
+   "name": "backoff after 429",
+   "op": "ledger.backoff",
+   "span_id": "ab3e525ecfc9dce6",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 534.484
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "aa482ae3da14d34a",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 594.485
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "8e5d849e7ddaa08d",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 594.495
+  },
+  {
+   "name": "backoff after 503",
+   "op": "ledger.backoff",
+   "span_id": "b6981bc912a6ce88",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 619.054
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "ac74344403613274",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 679.055
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "aa516ef62d6e0c56",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 679.063
+  },
+  {
+   "name": "execute_tool set_vendor_map",
+   "op": "gen_ai.execute_tool",
+   "span_id": "a3b6292bfbb54532",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 743.935
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "9cb9d1cb6b19d756",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 743.937
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "83957759e7393f36",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 743.943
+  },
+  {
+   "name": "backoff after 429",
+   "op": "ledger.backoff",
+   "span_id": "a2a25ae8c2593a46",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 744.029
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "bc1c552d0bd20ce3",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 747.03
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "acaf095ffd10a2d4",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 747.038
+  },
+  {
+   "name": "backoff after 429",
+   "op": "ledger.backoff",
+   "span_id": "afa5f29d4a61c81d",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 747.109
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "b17fa393886e8dab",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 753.109
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "860c5c1a9a549877",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 753.12
+  },
+  {
+   "name": "backoff after 503",
+   "op": "ledger.backoff",
+   "span_id": "bb9050a712b92c18",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 753.505
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "bb65e7f994c9a7a2",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 765.506
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "9f4c1b7812fdf0cc",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 765.516
+  },
+  {
+   "name": "execute_tool write_workbook",
+   "op": "gen_ai.execute_tool",
+   "span_id": "801d8b3128830bad",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 782.301
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "b9df8026bfac16e3",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 782.401
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "bc4ce9dfde49af0e",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 782.408
+  },
+  {
+   "name": "backoff after 429",
+   "op": "ledger.backoff",
+   "span_id": "aa6f6f6c78159723",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 782.492
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "bbac49897dbe5766",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 785.492
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "b72e468168b9ca96",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 785.503
+  },
+  {
+   "name": "backoff after 429",
+   "op": "ledger.backoff",
+   "span_id": "861db74ce29e68d1",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 785.594
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "aded0f8232e0d66d",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 791.595
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "ac3d90ab3381c451",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 791.605
+  },
+  {
+   "name": "backoff after 429",
+   "op": "ledger.backoff",
+   "span_id": "8ceceb1690123ab2",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 791.927
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "a201f1c4a6b8817c",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 803.928
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "aa8ab7ec47c2c1aa",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 803.938
+  },
+  {
+   "name": "backoff after 429",
+   "op": "ledger.backoff",
+   "span_id": "958f1de4bb1ed560",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 804.319
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "b665a628c47c2cff",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 828.319
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "a5fcaa918a84737c",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 828.329
+  },
+  {
+   "name": "execute_tool verify_workbook",
+   "op": "gen_ai.execute_tool",
+   "span_id": "8a943a27dec517e1",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 859.512
+  },
+  {
+   "name": "review income vs. money in/out",
+   "op": "ledger.review",
+   "span_id": "a3147a6b49d3cfc0",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 859.68
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "b60bc1455eae0465",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 859.688
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "a3093ccd771d947a",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 859.695
+  },
+  {
+   "name": "backoff after 429",
+   "op": "ledger.backoff",
+   "span_id": "a160d852228c94b8",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 859.772
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "bc04f85da3a63db8",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 862.773
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "9a58d5e036c50ac1",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 862.789
+  },
+  {
+   "name": "backoff after 429",
+   "op": "ledger.backoff",
+   "span_id": "bb0e7733a4fc3c8d",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 862.866
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "b5bcfeb46d9ebf72",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 868.866
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "8f1af6cd0606c035",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 868.875
+  },
+  {
+   "name": "backoff after 429",
+   "op": "ledger.backoff",
+   "span_id": "8d035669acafd906",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 869.212
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "b48913bf6cbbadd1",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 881.213
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "886a8b83861fadb9",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 881.225
+  },
+  {
+   "name": "tie_out final answer",
+   "op": "ledger.tie_out",
+   "span_id": "bb0e53453d62ffb9",
+   "trace_id": "4c657bb097f047d286704f7846608526",
+   "t": 906.487
+  }
+ ]
+}
