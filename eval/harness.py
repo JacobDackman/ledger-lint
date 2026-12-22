@@ -8,7 +8,7 @@ sentry_sdk.start_span and the module's run_tool to log timings, tokens, span ids
 import argparse, contextlib, importlib, io, json, os, shutil, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MODULES = {"0.1": "agent_v0_1", "0.2": "agent_v0_2", "0.3": "agent", "0.4": "agent_v0_4"}
+MODULES = {"0.1": "agent_v0_1", "0.2": "agent_v0_2", "0.3": "agent_v0_3", "0.4": "agent"}
 
 
 class Tee(io.TextIOBase):

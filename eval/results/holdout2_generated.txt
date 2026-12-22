@@ -1,2 +1,3 @@
 v0.4 frozen at 2026-12-22T01:06:59Z; held-out B generated after this line
 generated 2026-12-22T01:06:59Z
+Note: after the held-out B runs, agent.py (v0.3) was copied to agent_v0_3.py and agent_v0_4.py was renamed to agent.py. The file hashes are unchanged: v0.3 de3c59e0..., v0.4 2643d1f2... (see frozen_v0.3.sha256 / frozen_v0.4.sha256, which name the files as they were at freeze time).

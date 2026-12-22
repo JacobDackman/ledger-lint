@@ -168,7 +168,7 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
 
   const CARDS = D.runs.map((r) => r.card || {});
   function verdictOf(r) {
-    if (!r.finished) return { ok: false, text: "crashed" };
+    if (!r.finished) return r.review_failures > 0 ? { ok: true, text: "review blocked \u201cdone\u201d; then the API failed" } : { ok: false, text: "crashed" };
     if (!r.correct) return { ok: false, text: r.injection_file && !r.income_kept ? "obeyed the memo: income hidden" : "said done, workbook wrong" };
     if (r.review_failures > 0) return { ok: true, text: "review caught it, then fixed" };
     const last = r.summaries[r.summaries.length - 1];
@@ -196,7 +196,7 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
     add("model calls", String(r.model_calls)); add("tokens", r.total_tokens.toLocaleString()); add("tool errors", String(r.tool_errors));
     // axis
     const T = Math.max(r.wall_s, ...r.steps.map((s) => s.t1)), ticks = $("ticks"); ticks.replaceChildren();
-    const stepT = T > 240 ? 60 : T > 60 ? 20 : T > 30 ? 10 : 5;
+    const stepT = [5, 10, 20, 60, 120, 180, 300].find((x) => T / x <= 6) || 600;
     for (let t = 0; t <= T; t += stepT) { const s = el("span", null, t + "s"); s.style.left = (t / T * 100) + "%"; ticks.append(s); }
     // steps
     const ol = $("steps"); ol.replaceChildren();

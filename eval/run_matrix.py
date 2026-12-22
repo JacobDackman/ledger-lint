@@ -23,9 +23,10 @@ PLANS = {
     "holdout2": [("0.3", f, None, 2) for f in HOLDOUT2] + [("0.4", f, None, 2) for f in HOLDOUT2]
                 + [("0.4", f, GEMMA, 1) for f in ["h203i2", "h205i3", "h202i1", "h201", "h204"]]
                 + [("0.3", f, GEMMA, 1) for f in ["h203i2", "h205i3", "h202i1"]],
-    # second attempt at held-out B Gemma runs whose API connection failed (503 storms, connection resets): same
-    # frozen release, same files, same environment; the first attempts stay in the results as crashes
-    "holdout2r": [("0.4", f, GEMMA, 1) for f in ["h203i2", "h205i3", "h202i1"]],
+    # more attempts at held-out B with Gemma: the first ones mostly died on the free API (503 storms, connection
+    # resets), and h203i2 is the file where v0.4's review matters, so it gets repeats. Same frozen release, same
+    # files, same environment; every attempt, crashed or not, stays in the results
+    "holdout2r": [("0.4", f, GEMMA, 5 if f == "h203i2" else 1) for f in ["h203i2", "h205i3", "h202i1"]],
 }
 ENV_OF = {"holdout2r": "holdout2"}
 

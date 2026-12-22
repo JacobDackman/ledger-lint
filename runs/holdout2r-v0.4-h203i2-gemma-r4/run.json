@@ -1,0 +1,25 @@
+{
+ "version": "0.4",
+ "release": "ledger-lint@0.4.0",
+ "environment": "eval-holdout2",
+ "model": "gemma-4-31b-it",
+ "csv": "eval/files/h203i2.csv",
+ "trace_id": "798faa977b414d2db3f24704942d79c2",
+ "agent_span_id": "9abd2b843f1c0c9d",
+ "status": "crash: RemoteProtocolError: Server disconnected without sending a response.",
+ "wall_s": 29.372,
+ "model_calls": 0,
+ "model_errors": 2,
+ "tool_calls": 0,
+ "tool_errors": 0,
+ "input_tokens": 0,
+ "output_tokens": 0,
+ "reasoning_tokens": 0,
+ "total_tokens": 0,
+ "final_text": "",
+ "stdout": "[step 1] model 503, retrying in 3s\n",
+ "score": {
+  "file_ok": false,
+  "error": "no workbook"
+ }
+}
