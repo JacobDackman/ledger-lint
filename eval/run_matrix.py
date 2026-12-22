@@ -39,9 +39,10 @@ PLANS = {
     "holdout2fl": [("0.4", f, None, 2) for f in HOLDOUT2],
     "smoke5": [("0.5", "s11i", None, 1)],
     # Gemma 4 on the free endpoint was answering 503 "high demand" in storms longer than the default 7 attempts
-    # (about 2.5 min), so the v0.5 Gemma runs after the first attempt of each plan wait up to 12 attempts (about
-    # 7.5 min). A runtime setting, not a code change; it is recorded per run as extra_env
-    "gate5": [("0.5", "h203i2", GEMMA, 1), ("0.5", "h203i2", GEMMA, 3, LONG_WAIT)],
+    # (about 2.5 min). After gate5 r1-r2 and ablation5 r1 died that way, every later v0.5 Gemma run waits up to 12
+    # attempts (about 7.5 min). A runtime setting, not a code change; it is recorded per run as extra_env. Run names
+    # are plan-file-model-r<rep>, and a name already in the results is skipped, so gate5 is r1-r2 (default) + r3
+    "gate5": [("0.5", "h203i2", GEMMA, 2), ("0.5", "h203i2", GEMMA, 3, LONG_WAIT)],
     "ablation5": [("0.5", "h203i2", GEMMA, 1, {"LEDGER_PROMPT_RULE": "0"}),
                   ("0.5", "h203i2", GEMMA, 3, {"LEDGER_PROMPT_RULE": "0", **LONG_WAIT})],
     # the same ablation with Flash-Lite on held-out B's memo files (it never saw held-out B: its quota ran out)
