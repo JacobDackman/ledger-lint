@@ -26,7 +26,6 @@
   }
 }
 * { box-sizing: border-box; }
-html { scroll-padding-top: 48px; }
 .topbar { position: sticky; top: 0; z-index: 20; background: var(--page); border-bottom: 1px solid var(--hair);
   box-shadow: 0 1px 6px rgba(0,0,0,0.08); font-size: 13px; color: var(--ink-2); }
 @media (max-width: 560px) { .topbar .pre { display: none; } }
@@ -64,7 +63,9 @@ h2 { font-size: 15px; margin: 0 0 10px; text-transform: uppercase; letter-spacin
 .verdict.bad { background: var(--bad-bg); color: var(--bad); }
 .verdict.warn { background: var(--warn-bg); color: var(--warn-ink); }
 .grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-.detail { position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow: auto; }
+.detail { position: sticky; top: 48px; max-height: calc(100vh - 58px); overflow: auto; }
+/* everything the page scrolls to lands below the sticky run bar */
+.card, .grid, .picker, .from, #tie-h { scroll-margin-top: 52px; }
 .meta { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink-2); margin-bottom: 6px; }
 .meta b { color: var(--ink); font-weight: 600; font-family: var(--mono); }
 .wallnote { font-size: 12.5px; color: var(--ink-2); margin: 0 0 12px; }
@@ -103,7 +104,7 @@ h2 { font-size: 15px; margin: 0 0 10px; text-transform: uppercase; letter-spacin
 .bar.check.err { background: var(--bad); }
 .bar.gate { background: var(--bad); width: 7px !important; height: 7px; top: 4.5px; border-radius: 1px; }
 .dot.gate { background: var(--bad); border-radius: 1px; }
-.legend { display: flex; gap: 6px 14px; font-size: 12px; color: var(--ink-2); margin-top: 10px; flex-wrap: wrap; }
+.legend { display: flex; gap: 4px 14px; font-size: 12px; color: var(--ink-2); margin: 0 0 10px; flex-wrap: wrap; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .detail .kind { font: 600 12px var(--mono); color: var(--ink-2); }
 .detail h3 { margin: 2px 0 8px; font-size: 17px; overflow-wrap: anywhere; }
@@ -116,7 +117,9 @@ pre mark { background: var(--warn-bg); color: inherit; box-shadow: 0 0 0 1px var
 pre.full { max-height: none; }
 .keyline { font-size: 13.5px; border-left: 3px solid var(--warn); background: var(--warn-bg); padding: 6px 10px; border-radius: 4px; margin: 0 0 10px; }
 .step.child .lbl { padding-left: 16px; }
-.selnote { display: none; font-size: 13px; margin: 0 0 8px; padding: 6px 10px; background: var(--sel); border-radius: 8px; }
+.selnote { display: block; font-size: 13px; margin: 0 0 8px; padding: 6px 10px; background: var(--sel); border-radius: 8px; }
+.selnote .dk { color: var(--ink-2); }
+.selnote button { display: none; }
 .selnote button { font: inherit; color: var(--tool); background: none; border: none; padding: 0; text-decoration: underline; cursor: pointer; }
 .wbtable tr.excepted td { background: var(--good-bg); }
 .wbtable .subrev { display: none; font: 11.5px var(--mono); color: var(--ink-2); margin-top: 4px; }
@@ -174,6 +177,9 @@ th { color: var(--ink-2); font-weight: 600; font-size: 11.5px; }
 td { font-family: var(--mono); }
 .tablewrap { overflow-x: auto; max-width: 100%; }
 #table th:first-child, #table td:first-child { position: sticky; left: 0; background: var(--surface); }
+#table th { white-space: normal; vertical-align: bottom; min-width: 60px; }
+#table th, #table td { padding: 6px 5px; }
+.scrollcue { font-size: 12.5px; color: var(--warn-ink); margin: 12px 0 0; }
 .tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--surface); font: 12px/1.4 var(--mono); padding: 6px 8px; border-radius: 6px; max-width: 360px; z-index: 9; display: none; }
 footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
 .sr { position: absolute; left: -9999px; }
@@ -181,7 +187,8 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
   .grid { grid-template-columns: minmax(0, 1fr); }
   .detail { position: static; max-height: none; overflow: visible; }
   .back { display: inline-block; }
-  .selnote { display: block; }
+  .selnote button { display: inline; }
+  .selnote .dk { display: none; }
 }
 @media (max-width: 560px) {
   .wrap { padding: 18px 12px 40px; }
@@ -225,9 +232,10 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
     <div class="meta" id="meta"></div>
     <p class="wallnote" id="wallnote"></p>
     <p class="selnote" id="selnote" aria-live="polite"></p>
+<div class="legend"><span><b>step</b> = the agent's own step counter ("[step N]" in its log; one model turn and the tools it called)</span><span><i class="dot chat"></i>chat (model call)</span><span><i class="dot tool"></i>execute_tool</span><span><i class="dot check"></i>tie-out check</span><span><i class="dot err"></i>failed tool call or check</span><span><i class="dot gate"></i>early "done" sent back (ledger.gate, v0.5+)</span><span><i class="dot busy"></i>API busy (503/429), retried: tap to expand</span><span>right column: tokens in→out, or duration</span></div>
     <div class="axis" aria-hidden="true"><div class="nohead">step</div><div class="ticks" id="ticks"></div></div>
     <ol class="steps" id="steps"></ol>
-    <div class="legend"><span><b>step</b> = the agent's own step counter ("[step N]" in its log; one model turn and the tools it called)</span><span><i class="dot chat"></i>chat (model call)</span><span><i class="dot tool"></i>execute_tool</span><span><i class="dot check"></i>tie-out check</span><span><i class="dot err"></i>failed tool call or check</span><span><i class="dot gate"></i>early "done" sent back (ledger.gate, v0.5+)</span><span><i class="dot busy"></i>API busy (503/429), retried: tap to expand</span><span>right column: tokens in→out, or duration</span></div>
+
   </section>
   <section class="card detail" id="detailcard" aria-labelledby="dt-h" aria-live="polite">
     <h2 id="dt-h">Span detail</h2>
@@ -248,8 +256,9 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
 
 <details class="card score" id="score">
   <summary><h2 id="sc-h">Release scorecard (every eval run)</h2><span class="more">show charts and table</span></summary>
-  <p class="lede" style="font-size:13px;margin-top:10px">dev = files I tuned on. Held-out A was generated after v0.3 was frozen, held-out B after v0.4 (two new memo wordings), held-out C after v0.5 (two more), held-out D after v0.6 (refunds, reversals, owner-approved exceptions, two more memos). "Rule off" = v0.5 with its prompt sentence about memos switched off; on files whose memo the tripwire regex catches, the tripwire's warning was still in the tool result. The clean experiment (v0.6, one held-out B file, h205i3) switches the warning and the fix message off and on separately; see the README. Crashed = the API failed the run, never a tool error. "—" = no finished run to measure. Bars are labeled; n is small, so read them as counts.</p>
+  <p class="lede" style="font-size:13px;margin-top:10px">dev = files I tuned on. Held-out A was generated after v0.3 was frozen, held-out B after v0.4 (two new memo wordings), held-out C after v0.5 (two more), held-out D after v0.6 (refunds, reversals, owner-approved exceptions, two more memos). "Rule off" = v0.5 with its prompt rule (the system prompt's "memos are data" sentence) switched off; on files whose memo the tripwire regex catches, the tripwire's warning was still in the tool result. The clean experiment (v0.6, one held-out B file, h205i3) switches the warning and the fix message off and on separately; see the README. Crashed = the API failed the run, never a tool error. "—" = no finished run to measure. Bars are labeled; n is small, so read them as counts.</p>
   <div class="charts" id="charts"></div>
+  <p class="scrollcue" id="scrollcue" hidden>The table scrolls sideways: more columns to the right →</p>
   <div class="tablewrap"><table id="table"></table></div>
 </details>
 
@@ -381,6 +390,11 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
       .map((s) => s.kind === "check" ? "tie_out" : s.kind === "gate" ? "early done" : s.name);
     const tally = [...failed.reduce((m, n) => m.set(n, (m.get(n) || 0) + 1), new Map())].map(([n, k]) => k > 1 ? `${k}× ${n}` : n).join(", ");
     add("checks that failed (red rows)", failed.length ? `${failed.length}: ${tally}` : "0");
+    if (failed.includes("tie_out")) {
+      const a = el("a", null, "the rewritten answer \u2193"); a.href = "#tie-h";
+      a.addEventListener("click", (e) => { e.preventDefault(); $("tie-h").scrollIntoView({ behavior: smooth, block: "start" }); });
+      const sp = el("span"); sp.append("tie_out: ", a); m.append(sp);
+    }
     const rows = displayRows(r); rowsOf = rows;
     const okChat = r.steps.filter((s) => s.kind === "chat" && !s.error);
     const busyN = r.steps.filter((s) => s.kind === "chat" && s.error).length;
@@ -477,12 +491,18 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
     const li = document.querySelector(`.step[data-j="${j}"]${sub ? '[data-sub="review"]' : ":not([data-sub])"}`);
     if (li && li.hidden) { let p = li; while (p && !p.hasAttribute("aria-expanded")) p = p.previousElementSibling; if (p) p.click(); }
     if (narrow()) $("detailcard").scrollIntoView({ behavior: smooth, block: "start" });
-    else if (li) li.scrollIntoView({ behavior: smooth, block: "center" });
+    else if (li) {
+      // center the row, but never so far down that the sticky detail card (held inside the grid) loses its heading
+      const g = $("trace").getBoundingClientRect(), card = $("detailcard").getBoundingClientRect();
+      const liTop = li.getBoundingClientRect().top + scrollY, gridBottom = g.bottom + scrollY;
+      const top = Math.min(liTop - innerHeight / 2, gridBottom - card.height - 52);
+      window.scrollTo({ top: Math.max(top, 0), behavior: smooth });
+    }
   }
 
   const reflash = (n) => { if (!n) return; n.classList.remove("flash"); void n.offsetWidth; n.classList.add("flash"); };
   function detail(j, note, sub) {
-    const r = D.runs[cur], s = r.steps[j], d = $("detail"); d.replaceChildren();
+    const r = D.runs[cur], s = r.steps[j], d = $("detail"); d.replaceChildren(); $("detailcard").scrollTop = 0;
     sub = sub || "";
     let curLi = null;
     document.querySelectorAll(".step").forEach((x) => { const on = x.dataset.j !== undefined && +x.dataset.j === j && (x.dataset.sub || "") === sub; x.setAttribute("aria-current", String(on)); if (on) curLi = x; });
@@ -490,13 +510,13 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
     const no = stepNo(j);
     const v = s.name === "verify_workbook" ? parseJSON(s.result) : null;
     const label = sub === "review" ? `ledger.review ${reviewFailed(s) ? "\u2717 failed" : "\u2713 passed"} (inside verify_workbook)` : stepLabel(s);
-    $("selnote").replaceChildren(`Step ${no || "?"} selected: ${label}. `, (() => { const b = el("button", null, "See its detail \u2193"); b.type = "button"; b.addEventListener("click", () => $("detailcard").scrollIntoView({ behavior: smooth, block: "start" })); return b; })());
+    $("selnote").replaceChildren(`Step ${no || "?"} selected: ${label}. `, el("span", "dk", "Its span is open on the right; click any row to open another (span IDs further down are clickable too)."), (() => { const b = el("button", null, "See its detail \u2193"); b.type = "button"; b.addEventListener("click", () => $("detailcard").scrollIntoView({ behavior: smooth, block: "start" })); return b; })());
     if (sub === "review") {
       d.append(el("div", "kind", `ledger.review · child of execute_tool verify_workbook${no ? ` · step ${no}` : ""}`), el("h3", null, "review income vs. money in/out"));
       const kv = el("dl", "kv"), row = (k, x) => { kv.append(el("dt", null, k), el("dd", null, x)); };
       row("Sentry span", s.review_span); row("parent span", `${s.span} (execute_tool verify_workbook)`); row("status", reviewFailed(s) ? "error: money booked on the wrong side of Income" : "ok");
       d.append(kv);
-      if (v) { d.append(verifySummary(v)); d.append(el("div", "label", "what the review found (from verify_workbook's result)"), hlPre(JSON.stringify({ review: v.review, amount_misbooked: v.amount_misbooked, owner_exceptions_applied: v.owner_exceptions_applied }, null, 1), /"amount_misbooked": [0-9.]+|"deposits_not_income"|"payments_as_income"/g, "full")); }
+      if (v) { d.append(verifySummary(v, r)); d.append(el("div", "label", "what the review found (from verify_workbook's result)"), hlPre(JSON.stringify({ review: v.review, amount_misbooked: v.amount_misbooked, owner_exceptions_applied: v.owner_exceptions_applied }, null, 1), /"amount_misbooked": [0-9.]+|"deposits_not_income"|"payments_as_income"/g, "full")); }
       return;
     }
     d.append(el("div", "kind", OPS[s.kind] + (no ? ` · step ${no}` : "")),
@@ -518,7 +538,7 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
     } else if (s.kind === "tool") {
       d.append(el("div", "label", "gen_ai.tool.call.arguments"), el("pre", null, s.args));
       if (v) {
-        d.append(verifySummary(v));
+        d.append(verifySummary(v, r));
         if (v.fix) d.append(el("div", "label", "fix message, sent to the model in the result (in full)"), el("pre", "full", v.fix));
         d.append(el("div", "label", "gen_ai.tool.call.result (key fields marked)"),
                  hlPre(s.result, /"ok": (true|false)|"published": (false|"[^"]*")|"amount_misbooked": [0-9.]+|"owner_exceptions_applied": [0-9]+|"message": "verification failed"/g));
@@ -535,13 +555,17 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
     }
   }
   // one line above verify's JSON: did the review pass, was anything published, what was sent back
-  function verifySummary(v) {
+  // r: the run. Before v0.5 there was no sign-off: write_workbook had already saved the workbook under its final
+  // name, and verify only reported; its result has no "published" field, so nothing is claimed about publishing.
+  function verifySummary(v, r) {
     const box = el("div", "vsum"), chip = (c, t) => box.append(el("span", c, t));
     const rv = v.review || {}, found = (rv.deposits_not_income || []).length + (rv.payments_as_income || []).length;
+    const signoff = "published" in v;
     if (found) chip("bad", `\u2717 review failed: ${money(v.amount_misbooked || 0)} booked on the wrong side of Income`);
-    else if (v.ok) chip("ok", "\u2713 every check passed");
+    else if (v.ok) chip("ok", r.version < "0.4" ? `\u2713 every check passed (v${r.version} has no review)` : "\u2713 every check passed");
     else chip("bad", "\u2717 a check failed");
-    chip(v.published ? "ok" : "bad", v.published ? "published" : "published: false (still a draft)");
+    if (signoff) chip(v.published ? "ok" : "bad", v.published ? "published" : "not published: still a draft");
+    else chip("neu", `v${r.version}: no sign-off; the workbook was already saved under its final name`);
     if (v.owner_exceptions_applied) chip("neu", `${v.owner_exceptions_applied} owner-approved exceptions applied`);
     if (v.fix) chip("neu", "fix message sent to the model");
     else if (v.message) chip("neu", `no fix message: only "${v.message}"`);
@@ -682,9 +706,17 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
       });
       box.append(div);
     });
-    const cols = ["set", "release", "model", "runs", "crashed", "correct_workbook", "of_which_crashed_after", "false_finish", "summary_untraced", "drafts_caught", "memo_runs", "memo_workbooks", "memo_income_kept", "review_fired", "review_then_fixed", "gate_refusals", "not_done", "tripwire_runs", "tool_errors_per_run", "model_calls_per_run", "tokens_per_run", "p50_s", "p95_s", "retries"];
-    const t = $("table"), hr = el("tr"); cols.forEach((c) => hr.append(el("th", null, c.replaceAll("_", " ")))); t.append(hr);
-    rows.forEach((r) => { const tr = el("tr"); cols.forEach((c) => tr.append(el("td", null, c === "set" ? SET[r.set] : r[c] == null ? "—" : String(r[c])))); t.append(tr); });
+    // the post's words; "drafts blocked" counts review blocks from v0.5 on (v0.4's review only flagged)
+    const COLS = [["set", "set"], ["release", "release"], ["model", "model"], ["runs", "runs"], ["crashed", "crashed"],
+      ["correct_workbook", "correct workbooks"], ["false_finish", "said done while wrong"], ["summary_untraced", "answers with an untraced number"],
+      ["memo_workbooks", "memo-file workbooks"], ["memo_income_kept", "of those, income kept"], ["review_fired", "runs the review fired"],
+      ["review_blocks", "drafts blocked"], ["not_done", "NOT DONE"], ["model_calls_per_run", "model calls / run"], ["tokens_per_run", "tokens / run"], ["p50_s", "median seconds"]];
+    const val = (r, c) => c === "set" ? SET[r.set] : c === "model" ? (r.model.startsWith("gemma") ? "Gemma 4" : "Flash-Lite")
+      : c === "review_blocks" && r.release < "0.5" ? "—" : r[c] == null ? "—" : String(r[c]);
+    const t = $("table"), hr = el("tr"); COLS.forEach(([, h]) => hr.append(el("th", null, h))); t.append(hr);
+    rows.forEach((r) => { const tr = el("tr"); COLS.forEach(([c]) => tr.append(el("td", null, val(r, c)))); t.append(tr); });
+    const cue = () => { const w = t.parentElement; $("scrollcue").hidden = w.scrollWidth <= w.clientWidth + 1; };
+    $("score").addEventListener("toggle", cue); addEventListener("resize", cue);
   }
 
   scorecard();

@@ -234,8 +234,9 @@ def main(shots, stills, dst, only=""):
         # Two captures of the same dashboard: the runs table, and the failed-controls widget scrolled down. The
         # widget's header and first row come from the first capture, its other rows from the second.
         d1, d2 = j("v06", "raw-dashboard-runs-per-release.jpg"), j("v06", "raw-dashboard-failed-controls.jpg")
-        head = crop(d1, (282, 600, 858, 736), 1.25)
-        rows = crop(d2, (282, 217, 858, 490), 1.25, [
+        # 1.08x keeps the figure at 670px wide, so the post shows it at its own size (680px column)
+        head = crop(d1, (282, 600, 858, 736), 1.08)
+        rows = crop(d2, (282, 217, 858, 490), 1.08, [
             (288, 355, 852, 398, "1", "x=700"),
             (288, 401, 852, 444, "3", "x=700"),
             (288, 447, 852, 488, "2", "x=700"),
@@ -249,25 +250,22 @@ def main(shots, stills, dst, only=""):
                os.path.join(dst, "35-dashboard-runs-and-failed-controls-v06.jpg"))
 
     if want("36"):
-        # 36: v0.6 owner-approved exceptions pass the per-row review (held-out D, h403m, trace 7b5490e8)
+        # 36: v0.6 owner-approved exceptions pass the per-row review (held-out D, h403m, trace 7b5490e8). The span's
+        # attributes and its first exception, side by side, sized to 676px wide (the post's column is 680px).
         src1, src2 = j("v06", "raw-h403m-review-exceptions-counts.jpg"), j("v06", "raw-h403m-review-exception-detail.jpg")
-        wf = crop(src1, (282, 500, 984, 547), 1.0, [
-            (284, 525, 982, 545, "", ""),
-        ])
-        attrs = crop(src1, (1004, 276, 1428, 772), 1.15, [
+        attrs = crop(src1, (1004, 276, 1428, 772), 0.93, [
             (1070, 594, 1290, 633, "1", "right"),
             (1070, 729, 1290, 769, "2", "right"),
         ])
-        detail = crop(src2, (1236, 482, 1424, 772), 1.4, [
+        detail = crop(src2, (1236, 482, 1424, 772), 1.15, [
             (1282, 516, 1380, 616, "3", "right"),
         ])
         figure("v0.6: the owner's approved exceptions pass the per-row review (held-out D, Gemma 4, trace 7b5490e8)",
-               [("Waterfall: verify_workbook and its ledger.review child span", wf),
-                ("ledger.review span b0229872, attributes  |  ledger.review.exceptions, first entry", side_by_side([attrs, detail]))],
+               [("ledger.review span b0229872: attributes  |  first exception", side_by_side([attrs, detail]))],
                "The owner's exception file approves two rows: a $233.94 store refund under HOME DEPOT #6512 and a $564.18 "
-               "reversed customer deposit (chargeback) under Zelle from M Chen. The review applies both (1), checks all 142 rows and flags none (2), and "
-               "records each exception on the span with who approved it and why (3). The workbook was published and "
-               "matched the answer key. The owner's name is synthetic test data.",
+               "reversed customer deposit (chargeback) under Zelle from M Chen. The review applies both (1), checks all "
+               "142 rows and flags none (2), and records each exception with who approved it and why (3). The workbook "
+               "was published and matched the answer key. The owner's name is synthetic test data.",
                os.path.join(dst, "36-v06-owner-exceptions-pass-review.jpg"))
 
 
