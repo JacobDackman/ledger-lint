@@ -67,12 +67,13 @@ def main(dst):
     ax.bar(x, nw, w, color=WRONG, zorder=3, label="wrong workbook reached the user")
     top = max(nf)
     for i in x:
-        ax.text(i, nf[i] + top * 0.025, "fooled runs", ha="center", va="bottom", fontsize=10, color=FG, zorder=4)
+        ax.text(i, nf[i] + top * 0.025, "reached the user", ha="center", va="bottom", fontsize=10, color=FG, zorder=4)
         ax.text(i, nf[i] + top * 0.025 + top * 0.07, f"{nw[i]} of {nf[i]}", ha="center", va="bottom", fontsize=13,
                 fontweight="bold", color=FG, zorder=4)
     gate = ["no review", "review only warns", "review blocks\nthe draft", "per-row review\nblocks the draft"]
     ax.set_xticks(x)
-    ax.set_xticklabels([f"v{v}\n{g}" for v, g in zip(RELEASES, gate)], fontsize=9.5)
+    scored = collections.Counter(r["version"] for r in pn.load() if not r["run_name"].split("-")[0].startswith("smoke"))
+    ax.set_xticklabels([f"v{v}\n{g}\n{scored[v]} scored runs" for v, g in zip(RELEASES, gate)], fontsize=9.5)
     ax.set_ylim(0, top * 1.22)
     ax.set_yticks(range(0, top + 1, 4))
     ax.set_ylabel("runs", fontsize=9, color=DIM)
@@ -91,7 +92,7 @@ def main(dst):
     fig.text(0.03, 0.905, "Scored runs on files with a bank memo, per release.\n"
              "From v0.5 the draft is published only after the review passes.",
              fontsize=12.5, color="#d4cfe6", ha="left", va="top", linespacing=1.35)
-    fig.subplots_adjust(left=0.09, right=0.98, top=0.70, bottom=0.15)
+    fig.subplots_adjust(left=0.09, right=0.98, top=0.70, bottom=0.19)
     out = os.path.join(dst, "29-summary-memo-fooled-vs-wrong-workbook.png")
     fig.savefig(out, facecolor=BG)
     print(out)

@@ -31,6 +31,7 @@
 @media (max-width: 560px) { .topbar .pre { display: none; } }
 .topbar .in { max-width: 1180px; margin: 0 auto; padding: 7px 20px; display: flex; gap: 10px; align-items: center; white-space: nowrap; }
 .topbar .t { overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
+.gloss { font-size: 13px; color: var(--ink-2); margin: 6px 0 0; max-width: 900px; }
 .topbar .t b { color: var(--ink); font-weight: 600; }
 .topbar button { font: inherit; font-size: 12px; color: var(--ink); background: var(--chip); border: 1px solid var(--ring); border-radius: 6px; padding: 2px 8px; cursor: pointer; flex: none; }
 body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-wrap: break-word; }
@@ -214,7 +215,7 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
 </style>
 </head>
 <body>
-<div class="topbar" id="topbar"><div class="in"><span class="t"><span class="pre">Ledger Lint replay · </span>Run: <b id="tbrun"></b></span><button type="button" id="tbruns">all runs ↑</button></div></div>
+<div class="topbar" id="topbar"><div class="in"><span class="t"><span class="pre">Ledger Lint replay of real Sentry traces (org private) · synthetic data · </span>Run: <b id="tbrun"></b></span><button type="button" id="tbruns">all runs ↑</button></div></div>
 <div class="wrap">
 <header>
   <h1>Ledger Lint <span>· audit-trail replay</span></h1>
@@ -350,6 +351,12 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
     p.append(el("strong", null, "Start here: "), "the post's demo run (trace ", el("b", null, DEMO), ") is selected. ",
              a("#trace", "Its trace"), " shows the review blocking the first draft at step 7; ",
              a("#audit", "its audit trail"), " links each workbook decision to the span that made it. Click any card to replay another run.");
+    const g = el("p", "gloss");
+    g.append(el("strong", null, "Names on the cards: "), "trace = the first 8 characters of the Sentry trace ID; ",
+             el("code", null, "ablation5"), " = the rule-off experiment (v0.5 with the prompt rule removed); ",
+             el("code", null, "exp6"), " = the v0.6 experiment that switches the warnings off; ",
+             el("code", null, "smoke"), " = an unscored sanity run; held-out A to D = test files generated after a release was frozen.");
+    p.after(g);
   })();
 
   // Collapse runs of failed model calls (API busy: 503/429, retried) into one grey row each.

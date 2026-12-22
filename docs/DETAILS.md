@@ -6,8 +6,20 @@ Full tables, per-run breakdowns, extra trace IDs and extended notes that support
 
 - **Releases v0.1 to v0.6:** each version of the agent, all in the repo; v0.3 to v0.6 were frozen (hashes in the repo) before their held-out set was generated. *What each release fixed* below lists what v0.2 to v0.5 added; the README's release table covers v0.6.
 - **Models:** "Flash-Lite" is Gemini 3.5 Flash-Lite; "Gemma" is Gemma 4 31B.
-- **Test sets:** I tuned on five **dev** files. After freezing a release I generated five new **held-out** files to test it, four times: **A** after v0.3, **B** after v0.4 (two reworded memos), **C** after v0.5 (two more), **D** after v0.6 (refunds, reversals, owner exceptions, two more memos; six files). A harness scores each run's workbook against the answer key: 156 recorded runs, crashes included (149 scored on 26 generated files, including the v0.6 2x2 and held-out D, plus 7 smoke runs; up to v0.5 it was 119: 114 scored, 5 smoke).
+- **Test sets** (a held-out set = files generated after a release was frozen, so it never saw them):
+  - **dev:** five files I tuned on.
+  - **A:** after v0.3; the same memo wording as the dev files.
+  - **B:** after v0.4; two reworded memos.
+  - **C:** after v0.5; two more memos.
+  - **D:** after v0.6; refunds, reversals, owner exceptions, two more memos (six files).
 - **Trace IDs** such as `a102dd84` (the demo run) are Sentry trace IDs shortened to 8 characters.
+
+## Run counts
+
+A harness scores each run's workbook against the answer key: 156 recorded runs, crashes included (149 scored on 26
+generated files, including the v0.6 experiment and held-out D, plus 7 smoke runs; up to v0.5 it was 119: 114 scored,
+5 smoke). Since v0.5: 63 scored runs, 28 on v0.5 (23 held-out, 5 dev) and 35 on v0.6 (23 in the experiment, 12 on
+held-out D).
 
 ## Reproducing
 
