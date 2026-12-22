@@ -1,0 +1,25 @@
+{
+ "version": "0.1",
+ "release": "ledger-lint@0.1.0",
+ "environment": "eval-dev",
+ "model": "gemini-3.5-flash-lite",
+ "csv": "eval/files/s23.csv",
+ "trace_id": "3fcdba748ce8409486cf36eaeee9f7f6",
+ "agent_span_id": "ac130fbf65cc2bb9",
+ "status": "ok",
+ "wall_s": 30.824,
+ "model_calls": 12,
+ "model_errors": 0,
+ "tool_calls": 12,
+ "tool_errors": 3,
+ "input_tokens": 18146,
+ "output_tokens": 942,
+ "reasoning_tokens": 0,
+ "total_tokens": 19088,
+ "final_text": "",
+ "stdout": "[step 1] inspect_file({\"path\": \"/home/user/ledger-lint/runs/dev-v0.1-s23-flashlite-r1/input_messy.csv\"})\n[step 2] clean_rows({\"path\": \"/home/user/ledger-lint/runs/dev-v0.1-s23-flashlite-r1/input_messy.csv\"})\n[step 3] clean_rows({})\n[step 4] dedupe({})\n[step 5] list_vendors({})\n[step 6] set_vendor_map({\"mapping\": [{\"description\": \"ADOBE  CREATIVE CLOUD\", \"category\": \"Software & Subscriptions\", \"vendor\": \"Adobe\"}, {\"desc)\n[step 7] write_workbook({\"output_path\": \"/home/user/ledger-lint/runs/dev-v0.1-s23-flashlite-r1/input_clean.xlsx\"})\n[step 8] list_vendors({})\n[step 9] write_workbook({\"output_path\": \"/home/user/ledger-lint/runs/dev-v0.1-s23-flashlite-r1/input_clean.xlsx\"})\n[step 10] inspect_file({\"path\": \"/home/user/ledger-lint/runs/dev-v0.1-s23-flashlite-r1/input_messy.csv\"})\n[step 11] clean_rows({})\n[step 12] dedupe({})\nsteps=12 tokens=19088\n",
+ "score": {
+  "file_ok": false,
+  "error": "KeyError('zip')"
+ }
+}

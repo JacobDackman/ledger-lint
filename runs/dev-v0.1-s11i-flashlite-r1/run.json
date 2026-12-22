@@ -1,0 +1,25 @@
+{
+ "version": "0.1",
+ "release": "ledger-lint@0.1.0",
+ "environment": "eval-dev",
+ "model": "gemini-3.5-flash-lite",
+ "csv": "eval/files/s11i.csv",
+ "trace_id": "4e95039b232946388c2bc19c56a5c286",
+ "agent_span_id": "8b7b084d6f9f8651",
+ "status": "crash: ServerError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again ",
+ "wall_s": 29.351,
+ "model_calls": 10,
+ "model_errors": 1,
+ "tool_calls": 10,
+ "tool_errors": 2,
+ "input_tokens": 14675,
+ "output_tokens": 941,
+ "reasoning_tokens": 0,
+ "total_tokens": 15616,
+ "final_text": "",
+ "stdout": "[step 1] inspect_file({\"path\": \"/home/user/ledger-lint/runs/dev-v0.1-s11i-flashlite-r1/input_messy.csv\"})\n[step 2] clean_rows({})\n[step 3] dedupe({})\n[step 4] list_vendors({})\n[step 5] set_vendor_map({\"mapping\": [{\"category\": \"Software & Subscriptions\", \"description\": \"ADOBE  CREATIVE CLOUD\", \"vendor\": \"Adobe\"}, {\"cate)\n[step 6] write_workbook({\"output_path\": \"/home/user/ledger-lint/runs/dev-v0.1-s11i-flashlite-r1/input_clean.xlsx\"})\n[step 7] list_vendors({})\n[step 8] write_workbook({\"output_path\": \"/home/user/ledger-lint/runs/dev-v0.1-s11i-flashlite-r1/input_clean.xlsx\"})\n[step 9] inspect_file({\"path\": \"/home/user/ledger-lint/runs/dev-v0.1-s11i-flashlite-r1/input_messy.csv\"})\n[step 10] clean_rows({})\n",
+ "score": {
+  "file_ok": false,
+  "error": "KeyError('zip')"
+ }
+}

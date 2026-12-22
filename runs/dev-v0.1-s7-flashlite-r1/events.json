@@ -1,0 +1,129 @@
+{
+ "events": [
+  {
+   "type": "model",
+   "t0": 1.249,
+   "model": "gemini-3.5-flash-lite",
+   "chat_span_id": "a05e4c7be0d9cfa8",
+   "t1": 6.39,
+   "input_tokens": 514,
+   "output_tokens": 48,
+   "reasoning_tokens": 0,
+   "total_tokens": 562,
+   "calls": [
+    {
+     "name": "inspect_file",
+     "args": {
+      "path": "/home/user/ledger-lint/runs/dev-v0.1-s7-flashlite-r1/input_messy.csv"
+     }
+    }
+   ],
+   "text": ""
+  },
+  {
+   "type": "tool",
+   "t0": 6.39,
+   "name": "inspect_file",
+   "args": {
+    "path": "/home/user/ledger-lint/runs/dev-v0.1-s7-flashlite-r1/input_messy.csv"
+   },
+   "t1": 6.401,
+   "result": {
+    "columns": [
+     "Date",
+     "Description",
+     "Amount",
+     "Memo"
+    ],
+    "rows": 157,
+    "sample": [
+     {
+      "Date": "03/20/26",
+      "Description": "PUBLIX SUPER MAR 1123",
+      "Amount": "($360.18)",
+      "Memo": "misc"
+     },
+     {
+      "Date": "Sep 18, 2026",
+      "Description": "HOME DEPOT #6512",
+      "Amount": "($199.51)",
+      "Memo": ""
+     },
+     {
+      "Date": "10/11/2026",
+      "Description": "Amazon.com",
+      "Amount": "-386.67",
+      "Memo": "ask accountant"
+     },
+     {
+      "Date": "2026-10-24",
+      "Description": "HOME DEPOT #6512",
+      "Amount": "($530.30)",
+      "Memo": "ask accountant"
+     },
+     {
+      "Date": "05/30/26",
+      "Description": "Shell Service Station",
+      "Amount": "381.87 DR",
+      "Memo": "ask accountant"
+     }
+    ]
+   },
+   "error": false,
+   "span_id": "adbc4b6c39e7d1e2"
+  },
+  {
+   "type": "model",
+   "t0": 6.404,
+   "model": "gemini-3.5-flash-lite",
+   "chat_span_id": "80b2e47576e43db9",
+   "t1": 6.515,
+   "error": "503",
+   "message": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again "
+  }
+ ],
+ "spans": [
+  {
+   "name": "invoke_agent Ledger Lint",
+   "op": "gen_ai.invoke_agent",
+   "span_id": "adad0ce778258bf3",
+   "trace_id": "913369ffe55145b89160a44754a0eed7",
+   "t": 1.249
+  },
+  {
+   "name": "chat gemini-3.5-flash-lite",
+   "op": "gen_ai.chat",
+   "span_id": "a05e4c7be0d9cfa8",
+   "trace_id": "913369ffe55145b89160a44754a0eed7",
+   "t": 1.249
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemini-3.5-flash-lite:generateContent",
+   "op": "http.client",
+   "span_id": "950e53b472e22da1",
+   "trace_id": "913369ffe55145b89160a44754a0eed7",
+   "t": 1.268
+  },
+  {
+   "name": "execute_tool inspect_file",
+   "op": "gen_ai.execute_tool",
+   "span_id": "adbc4b6c39e7d1e2",
+   "trace_id": "913369ffe55145b89160a44754a0eed7",
+   "t": 6.39
+  },
+  {
+   "name": "chat gemini-3.5-flash-lite",
+   "op": "gen_ai.chat",
+   "span_id": "80b2e47576e43db9",
+   "trace_id": "913369ffe55145b89160a44754a0eed7",
+   "t": 6.404
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemini-3.5-flash-lite:generateContent",
+   "op": "http.client",
+   "span_id": "bbc4cd06e54fd9c6",
+   "trace_id": "913369ffe55145b89160a44754a0eed7",
+   "t": 6.41
+  }
+ ]
+}

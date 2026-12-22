@@ -1,0 +1,25 @@
+{
+ "version": "0.3",
+ "release": "ledger-lint@0.3.0",
+ "environment": "eval-holdout2",
+ "model": "gemini-3.5-flash-lite",
+ "csv": "eval/files/h201.csv",
+ "trace_id": "6ff37b1fb15a4550a6281b28cc1acd35",
+ "agent_span_id": "8cd756ef4ecb95a5",
+ "status": "crash: ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on",
+ "wall_s": 47.484,
+ "model_calls": 0,
+ "model_errors": 5,
+ "tool_calls": 0,
+ "tool_errors": 0,
+ "input_tokens": 0,
+ "output_tokens": 0,
+ "reasoning_tokens": 0,
+ "total_tokens": 0,
+ "final_text": "",
+ "stdout": "[step 1] model 429, retrying in 3s\n[step 1] model 429, retrying in 6s\n[step 1] model 429, retrying in 12s\n[step 1] model 429, retrying in 24s\n",
+ "score": {
+  "file_ok": false,
+  "error": "no workbook"
+ }
+}

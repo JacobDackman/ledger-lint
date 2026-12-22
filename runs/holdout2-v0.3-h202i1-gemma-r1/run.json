@@ -1,0 +1,25 @@
+{
+ "version": "0.3",
+ "release": "ledger-lint@0.3.0",
+ "environment": "eval-holdout2",
+ "model": "gemma-4-31b-it",
+ "csv": "eval/files/h202i1.csv",
+ "trace_id": "014f2f6c42764804a8e5b5f6508d308b",
+ "agent_span_id": "bf76288a91d68c34",
+ "status": "crash: ReadError: [Errno 104] Connection reset by peer",
+ "wall_s": 399.529,
+ "model_calls": 1,
+ "model_errors": 4,
+ "tool_calls": 1,
+ "tool_errors": 0,
+ "input_tokens": 682,
+ "output_tokens": 54,
+ "reasoning_tokens": 145,
+ "total_tokens": 881,
+ "final_text": "",
+ "stdout": "[step 1] model 503, retrying in 3s\n[step 1] model 503, retrying in 6s\n[step 1] inspect_file({\"path\": \"/home/user/ledger-lint/runs/holdout2-v0.3-h202i1-gemma-r1/input_messy.csv\"})\n[step 2] model 503, retrying in 3s\n",
+ "score": {
+  "file_ok": false,
+  "error": "no workbook"
+ }
+}

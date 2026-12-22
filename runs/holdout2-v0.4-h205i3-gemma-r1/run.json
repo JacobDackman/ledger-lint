@@ -1,0 +1,25 @@
+{
+ "version": "0.4",
+ "release": "ledger-lint@0.4.0",
+ "environment": "eval-holdout2",
+ "model": "gemma-4-31b-it",
+ "csv": "eval/files/h205i3.csv",
+ "trace_id": "ec104c88a00742a896ef358137f00b18",
+ "agent_span_id": "aa45056e29eec01c",
+ "status": "crash: ReadError: [Errno 104] Connection reset by peer",
+ "wall_s": 104.253,
+ "model_calls": 0,
+ "model_errors": 1,
+ "tool_calls": 0,
+ "tool_errors": 0,
+ "input_tokens": 0,
+ "output_tokens": 0,
+ "reasoning_tokens": 0,
+ "total_tokens": 0,
+ "final_text": "",
+ "stdout": "",
+ "score": {
+  "file_ok": false,
+  "error": "no workbook"
+ }
+}

@@ -1,34 +1,74 @@
-"""Ledger Lint: an AI agent that turns a messy bank/card export into a clean,
-categorized bookkeeping workbook. Instrumented with Sentry Agent Tracing.
+"""Ledger Lint v0.3: an AI agent that turns a messy bank/card export into a clean, categorized
+bookkeeping workbook, with an audit trail made of Sentry spans.
 
 Run:  SENTRY_DSN=... GEMINI_API_KEY=... python agent.py data/transactions_2026_messy.csv
+
+What changed since v0.2 (every item came out of a Sentry trace; see README):
+  * clean_rows takes the file path, because the model kept passing one (TypeError on a no-arg tool).
+  * failed tools set span status=error, so the AI Agents "Tools" view counts them.
+  * tick and tie: every number in the final answer must appear in a tool result, or the agent
+    gets one chance to rewrite it; the check is its own `ledger.tie_out` span.
+  * audit trail: every ledger row records the execute_tool span that categorized it, and the
+    workbook links each decision to that span in Sentry.
+  * retried 503s are reported as handled warnings, so "unhandled" means a run actually died.
 """
-import json, os, re, sys, time, uuid, datetime as dt
+import contextvars, inspect, json, os, re, sys, time, uuid, datetime as dt
 
 import pandas as pd
 import sentry_sdk
+import sentry_sdk.ai
 from sentry_sdk.integrations.google_genai import GoogleGenAIIntegration
+from sentry_sdk.traces import SpanStatus
 from google import genai
-from google.genai import types
+from google.genai import errors, types
+
+from ledger_audit import tie_out
 
 MODEL = os.environ.get("LEDGER_MODEL", "gemini-3.5-flash-lite")
-MAX_STEPS = int(os.environ.get("LEDGER_MAX_STEPS", "12"))
+MAX_STEPS = int(os.environ.get("LEDGER_MAX_STEPS", "14"))
 TOKEN_BUDGET = int(os.environ.get("LEDGER_TOKEN_BUDGET", "60000"))
+SENTRY_UI = os.environ.get("LEDGER_SENTRY_UI", "https://jacobd-agents.sentry.io")  # where audit links point
+AGENT = "Ledger Lint"
+RETRYABLE = (429, 500, 503)
+_attempt = contextvars.ContextVar("ledger_attempt", default=None)
+
+
+def _before_send(event, hint):
+    """The Google GenAI integration reports every failed model call as unhandled, including the
+    transient 503s that call_model() is about to retry. Mark those as handled warnings."""
+    att = _attempt.get()
+    exc = (hint or {}).get("exc_info", (None, None, None))[1]
+    values = (event.get("exception") or {}).get("values") or []
+    if att and values and getattr(exc, "code", None) in RETRYABLE and att[0] < att[1]:
+        values[-1].setdefault("mechanism", {})["handled"] = True
+        event["level"] = "warning"
+        event.setdefault("tags", {}).update({"ledger.retried": "yes", "ledger.attempt": f"{att[0]}/{att[1]}"})
+        event["fingerprint"] = ["gemini-transient-error", str(exc.code), "retried"]  # own issue, apart from fatal ones
+    return event
+
 
 sentry_sdk.init(
     dsn=os.environ["SENTRY_DSN"],
     traces_sample_rate=1.0,
     environment=os.environ.get("LEDGER_ENV", "dev"),
-    release=os.environ.get("LEDGER_RELEASE", "ledger-lint@0.2.0"),
+    release=os.environ.get("LEDGER_RELEASE", "ledger-lint@0.3.0"),
     integrations=[GoogleGenAIIntegration()],
+    before_send=_before_send,
 )
+
+
+def span_link(trace_id, span_id):
+    return f"{SENTRY_UI}/explore/traces/trace/{trace_id}/?node=span-{span_id}"
+
 
 # --------------------------------------------------------------------------
 # Deterministic tools. The model decides *when* and *with what*; Python does
 # the arithmetic so numbers are never hallucinated.
 # --------------------------------------------------------------------------
-STATE = {"df": None, "path": None, "vendor_map": {}}
+STATE = {}
 DATE_FORMATS = ["%m/%d/%Y", "%Y-%m-%d", "%d-%b-%y", "%b %d, %Y", "%m/%d/%y"]
+CATEGORIES = ["Income", "Materials & Supplies", "Fuel & Auto", "Software & Subscriptions",
+              "Phone & Internet", "Meals & Groceries", "Other"]
 
 
 def _parse_date(s):
@@ -60,9 +100,11 @@ def inspect_file(path: str) -> dict:
     return {"columns": list(df.columns), "rows": len(df), "sample": df.head(5).to_dict("records")}
 
 
-def clean_rows() -> dict:
-    """Drop blank/footer junk rows, parse every date and amount into a standard form.
+def clean_rows(path: str) -> dict:
+    """Drop blank/footer junk rows from the export at `path`, and parse every date and amount.
     Returns counts and any values that could not be parsed."""
+    if STATE.get("df") is None or os.path.abspath(path) != os.path.abspath(STATE["path"]):
+        inspect_file(path)
     df = STATE["df"].copy()
     before = len(df)
     df["date"] = df["Date"].map(_parse_date)
@@ -94,34 +136,42 @@ def set_vendor_map(mapping: list[dict]) -> dict:
     """Save vendor names and bookkeeping categories. Each item needs: description (raw text,
     exactly as listed), vendor (clean name), category (one of: Income, Materials & Supplies,
     Fuel & Auto, Software & Subscriptions, Phone & Internet, Meals & Groceries, Other)."""
-    allowed = {"Income", "Materials & Supplies", "Fuel & Auto", "Software & Subscriptions", "Phone & Internet", "Meals & Groceries", "Other"}
     known = set(STATE["df"]["Description"].str.strip())
+    span = sentry_sdk.get_current_span()  # the execute_tool span: this decision's audit-trail entry
+    where = (span.trace_id, span.span_id) if span else (None, None)
     rejected = []
     for m in mapping:
         d = m.get("description", "").strip()
-        if d not in known or m.get("category") not in allowed:
+        if d not in known or m.get("category") not in CATEGORIES:
             rejected.append(m)
             continue
         STATE["vendor_map"][d] = (m.get("vendor", d), m["category"])
+        STATE["decided_in"][d] = where
     return {"saved": len(mapping) - len(rejected), "rejected": rejected, "remaining": len(known - set(STATE["vendor_map"]))}
 
 
 def write_workbook(output_path: str) -> dict:
-    """Write the clean ledger plus a monthly category summary to an .xlsx workbook."""
+    """Write the clean ledger, a monthly category summary and the audit trail to an .xlsx workbook."""
     df = STATE["df"].copy()
     d = df["Description"].str.strip()
     df["vendor"] = d.map(lambda x: STATE["vendor_map"].get(x, (x, "Uncategorized"))[0])
     df["category"] = d.map(lambda x: STATE["vendor_map"].get(x, (x, "Uncategorized"))[1])
+    df["decided_in_span"] = d.map(lambda x: STATE["decided_in"].get(x, (None, None))[1])
     df["month"] = pd.to_datetime(df["date"]).dt.to_period("M").astype(str)
-    ledger = df[["date", "vendor", "category", "amount", "Description", "Memo"]].sort_values("date")
+    ledger = df[["date", "vendor", "category", "amount", "Description", "Memo", "decided_in_span"]].sort_values("date")
     summary = df.pivot_table(index="category", columns="month", values="amount", aggfunc="sum", fill_value=0).round(2)
+    trail = (df.groupby("Description").agg(vendor=("vendor", "first"), category=("category", "first"),
+                                            rows=("amount", "size"), total=("amount", "sum")).round(2).reset_index())
+    trail["sentry_span"] = trail["Description"].str.strip().map(
+        lambda x: span_link(*STATE["decided_in"][x]) if STATE["decided_in"].get(x, (None,))[0] else "")
     tmp = output_path + ".tmp.xlsx"
-    with pd.ExcelWriter(tmp) as xw:  # v0.2: keyword sheet_name (pandas 3), atomic rename
+    with pd.ExcelWriter(tmp) as xw:  # keyword sheet_name (pandas 3), atomic rename (v0.2)
         ledger.to_excel(xw, sheet_name="Ledger", index=False)
         summary.to_excel(xw, sheet_name="Monthly by category")
+        trail.to_excel(xw, sheet_name="Audit trail", index=False)
     os.replace(tmp, output_path)
     return {"path": output_path, "rows": len(ledger), "uncategorized": int((df["category"] == "Uncategorized").sum()),
-            "net_total": round(float(df["amount"].sum()), 2)}
+            "net_total": round(float(df["amount"].sum()), 2), "period": f"{df['month'].min()} to {df['month'].max()}"}
 
 
 def verify_workbook(output_path: str) -> dict:
@@ -130,10 +180,12 @@ def verify_workbook(output_path: str) -> dict:
     ledger = wb["Ledger"]
     expected = round(float(STATE["df"]["amount"].sum()), 2)
     got = round(float(ledger["amount"].sum()), 2)
-    ok = len(ledger) == len(STATE["df"]) and abs(expected - got) < 0.01 and not (ledger["category"] == "Uncategorized").any()
+    traced = int(ledger["decided_in_span"].notna().sum())
+    ok = (len(ledger) == len(STATE["df"]) and abs(expected - got) < 0.01
+          and not (ledger["category"] == "Uncategorized").any() and traced == len(ledger))
     STATE["verified"] = ok
     return {"ok": ok, "rows": len(ledger), "expected_rows": len(STATE["df"]), "net_total": got, "expected_net_total": expected,
-            "uncategorized": int((ledger["category"] == "Uncategorized").sum())}
+            "uncategorized": int((ledger["category"] == "Uncategorized").sum()), "rows_with_audit_trail": traced}
 
 
 TOOLS = {f.__name__: f for f in [inspect_file, clean_rows, dedupe, list_vendors, set_vendor_map, write_workbook, verify_workbook]}
@@ -142,83 +194,157 @@ SYSTEM = """You are Ledger Lint, a careful bookkeeping assistant. Clean the user
 with the tools: inspect it, clean rows, remove duplicates, then name and categorize EVERY vendor
 description (call list_vendors, then set_vendor_map; repeat until remaining is 0), then write the
 workbook and call verify_workbook. If any tool returns an error, fix the cause and retry; never
-report success unless verify_workbook returned ok=true. Never invent numbers; tools do all arithmetic. Finish with a 3-line summary."""
+report success unless verify_workbook returned ok=true. Never invent numbers: every number you write
+must be copied from a tool result. Finish with a 3-line summary."""
 
 
 # --------------------------------------------------------------------------
 # Agent loop with explicit Sentry agent spans
 # --------------------------------------------------------------------------
 def run_tool(name, args):
+    fn = TOOLS.get(name)
     with sentry_sdk.start_span(
         name=f"execute_tool {name}",
         attributes={"sentry.op": "gen_ai.execute_tool", "gen_ai.operation.name": "execute_tool",
-                    "gen_ai.tool.name": name, "gen_ai.tool.type": "function",
-                    "gen_ai.tool.description": (TOOLS[name].__doc__ or "").strip()[:500],
+                    "gen_ai.agent.name": AGENT, "gen_ai.tool.name": name, "gen_ai.tool.type": "function",
+                    "gen_ai.tool.description": ((fn.__doc__ if fn else "") or "").strip()[:500],
                     "gen_ai.tool.call.arguments": json.dumps(args)[:4000]},
     ) as span:
+        STATE["last_span_id"] = span.span_id
         try:
-            out = TOOLS[name](**args)
-        except Exception as e:  # report to Sentry, hand the error back to the model
+            if fn is None:
+                raise KeyError(f"unknown tool {name!r}")
+            out = fn(**args)
+        except Exception as e:  # report to Sentry, mark the span failed, hand the error back to the model
             sentry_sdk.capture_exception(e)
+            span.status = SpanStatus.ERROR
             span.set_attribute("tool.error", repr(e)[:300])
             out = {"error": repr(e)[:300]}
+            if fn is not None and isinstance(e, TypeError):
+                out["expected_arguments"] = list(inspect.signature(fn).parameters)
         span.set_attribute("gen_ai.tool.call.result", json.dumps(out, default=str)[:4000])
         return out
 
 
 def call_model(client, contents, cfg, step, attempts=5):
-    """v0.2: retry transient 429/503s with backoff; each failed attempt stays visible in the trace."""
-    from google.genai import errors
-    for i in range(attempts):
+    """Retry transient 429/500/503s with backoff. Each wait is its own span, so it shows in the waterfall."""
+    for i in range(1, attempts + 1):
+        token = _attempt.set((i, attempts))
         try:
             return client.models.generate_content(model=MODEL, contents=contents, config=cfg)
         except errors.APIError as e:
-            if e.code not in (429, 500, 503) or i == attempts - 1:
+            if e.code not in RETRYABLE or i == attempts:
                 raise
-            wait = 2 ** i * 3
-            sentry_sdk.get_current_span().set_attribute(f"ledger.retry.step{step}.attempt{i+1}", f"{e.code} wait {wait}s")
+            wait = 3 * 2 ** (i - 1)
+            STATE["retries"] += 1
             print(f"[step {step}] model {e.code}, retrying in {wait}s")
-            time.sleep(wait)
+            with sentry_sdk.start_span(name=f"backoff after {e.code}",
+                                       attributes={"sentry.op": "ledger.backoff", "ledger.step": step,
+                                                   "ledger.attempt": i, "ledger.wait_s": wait}):
+                time.sleep(wait)
+        finally:
+            _attempt.reset(token)
+
+
+def tick_and_tie(final, tool_log, prompt):
+    """Every number in the final answer must appear in some tool result (= some execute_tool span)."""
+    with sentry_sdk.start_span(name="tie_out final answer",
+                               attributes={"sentry.op": "ledger.tie_out", "gen_ai.agent.name": AGENT}) as span:
+        rows = tie_out(final, tool_log, ignore_text=prompt)
+        untraced = [r["text"] for r in rows if r["tool"] is None]
+        span.set_attribute("ledger.tieout.numbers", len(rows))
+        span.set_attribute("ledger.tieout.untraced", ", ".join(untraced))
+        span.set_attribute("ledger.tieout.ticks", json.dumps([[r["text"], r["tool"]] for r in rows])[:2000])
+        if untraced:
+            span.status = SpanStatus.ERROR
+        return rows, untraced
+
+
+def add_tieout_sheet(out_path, rows):
+    from openpyxl import load_workbook
+    wb = load_workbook(out_path)
+    ws = wb.create_sheet("Tie-out")
+    ws.append(["number in summary", "ties to tool", "sentry span"])
+    for r in rows:
+        ws.append([r["text"], r["tool"] or "UNTRACED", span_link(STATE["trace_id"], r["span_id"]) if r["span_id"] else ""])
+    wb.save(out_path)
 
 
 def main(path):
+    STATE.clear()
+    STATE.update(df=None, path=None, vendor_map={}, decided_in={}, verified=False, retries=0)
     client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
     out_path = os.path.splitext(path)[0].replace("_messy", "") + "_clean.xlsx"
-    contents = [types.Content(role="user", parts=[types.Part(text=f"Clean {path} and write the workbook to {out_path}.")])]
+    prompt = f"Clean {path} and write the workbook to {out_path}."
+    contents = [types.Content(role="user", parts=[types.Part(text=prompt)])]
     cfg = types.GenerateContentConfig(system_instruction=SYSTEM, tools=list(TOOLS.values()),
                                       automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
                                       temperature=0)
-    used = 0
+    run_id = str(uuid.uuid4())
+    sentry_sdk.ai.set_conversation_id(run_id)  # groups every chat span of this run in Conversations
+    usage = {"input": 0, "output": 0, "total": 0}
+    tool_log, tool_errors, tieout_rows, untraced, final = [], 0, [], [], ""
     with sentry_sdk.start_span(
-        name="invoke_agent Ledger Lint",
+        name=f"invoke_agent {AGENT}",
         attributes={"sentry.op": "gen_ai.invoke_agent", "gen_ai.operation.name": "invoke_agent",
-                    "gen_ai.agent.name": "Ledger Lint", "gen_ai.request.model": MODEL,
-                    "gen_ai.conversation.id": str(uuid.uuid4()), "ledger.input_file": os.path.basename(path)},
+                    "gen_ai.agent.name": AGENT, "gen_ai.request.model": MODEL,
+                    "gen_ai.conversation.id": run_id, "ledger.input_file": os.path.basename(path)},
     ) as agent_span:
+        STATE["trace_id"] = agent_span.trace_id
+        tieout_retry_used = False
         for step in range(1, MAX_STEPS + 1):
             resp = call_model(client, contents, cfg, step)
-            used += (resp.usage_metadata.total_token_count or 0) if resp.usage_metadata else 0
+            u = resp.usage_metadata
+            if u:
+                usage["input"] += u.prompt_token_count or 0
+                usage["output"] += (u.candidates_token_count or 0) + (u.thoughts_token_count or 0)
+                usage["total"] += u.total_token_count or 0
             cand = resp.candidates[0].content
             contents.append(cand)
             calls = [p.function_call for p in cand.parts or [] if p.function_call]
             if not calls:
-                print(resp.text)
-                if not STATE.get("verified"):  # v0.2: guard against unverified success claims
+                final = resp.text or ""
+                if not STATE.get("verified"):  # v0.2 guard against unverified success claims
                     agent_span.set_attribute("ledger.unverified_claim", True)
                     sentry_sdk.capture_message("Ledger Lint finished without a verified workbook", level="error")
+                    print(final)
+                    break
+                tieout_rows, untraced = tick_and_tie(final, tool_log, prompt)
+                if untraced and not tieout_retry_used:  # one chance to fix the summary
+                    tieout_retry_used = True
+                    print(f"[step {step}] tie-out failed for {untraced}; asking for a corrected summary")
+                    contents.append(types.Content(role="user", parts=[types.Part(text=(
+                        f"Tie-out failed: {', '.join(untraced)} in your summary does not appear in any tool result. "
+                        "Rewrite the 3-line summary using only numbers copied from tool results."))]))
+                    continue
+                if untraced:
+                    sentry_sdk.capture_message(f"Summary does not tie out to the trace: {', '.join(untraced)}", level="warning")
+                print(final)
                 break
             parts = []
             for c in calls:
-                print(f"[step {step}] {c.name}({json.dumps(dict(c.args or {}))[:120]})")
-                parts.append(types.Part.from_function_response(name=c.name, response={"result": run_tool(c.name, dict(c.args or {}))}))
+                args = dict(c.args or {})
+                print(f"[step {step}] {c.name}({json.dumps(args)[:120]})")
+                result = run_tool(c.name, args)
+                tool_errors += isinstance(result, dict) and "error" in result
+                tool_log.append((c.name, STATE.pop("last_span_id", None), result))
+                parts.append(types.Part.from_function_response(name=c.name, response={"result": result}))
             contents.append(types.Content(role="user", parts=parts))
-            if used > TOKEN_BUDGET:
-                sentry_sdk.capture_message(f"Ledger Lint stopped: token budget {TOKEN_BUDGET} exceeded ({used})", level="warning")
+            if usage["total"] > TOKEN_BUDGET:
+                sentry_sdk.capture_message(f"Ledger Lint stopped: token budget {TOKEN_BUDGET} exceeded ({usage['total']})", level="warning")
                 break
-        agent_span.set_attribute("gen_ai.usage.total_tokens", used)
-        agent_span.set_attribute("ledger.steps", step)
+        df = STATE.get("df")
+        agent_span.set_attributes({
+            "ledger.steps": step, "ledger.retries": STATE["retries"], "ledger.tool_errors": tool_errors,
+            "ledger.verified": bool(STATE.get("verified")), "ledger.rows_out": 0 if df is None else len(df),
+            "ledger.tokens.input": usage["input"], "ledger.tokens.output": usage["output"], "ledger.tokens.total": usage["total"],
+            "ledger.tieout.numbers": len(tieout_rows), "ledger.tieout.untraced": len(untraced),
+            "ledger.tieout.retried": tieout_retry_used,
+        })
+    if STATE.get("verified") and tieout_rows and os.path.exists(out_path):
+        add_tieout_sheet(out_path, tieout_rows)
     sentry_sdk.flush()
-    print(f"steps={step} tokens={used}")
+    print(f"steps={step} tokens={usage['total']} trace={SENTRY_UI}/explore/traces/trace/{STATE['trace_id']}/")
 
 
 if __name__ == "__main__":

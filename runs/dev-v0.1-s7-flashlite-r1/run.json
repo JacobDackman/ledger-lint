@@ -1,0 +1,25 @@
+{
+ "version": "0.1",
+ "release": "ledger-lint@0.1.0",
+ "environment": "eval-dev",
+ "model": "gemini-3.5-flash-lite",
+ "csv": "eval/files/s7.csv",
+ "trace_id": "913369ffe55145b89160a44754a0eed7",
+ "agent_span_id": "adad0ce778258bf3",
+ "status": "crash: ServerError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again ",
+ "wall_s": 6.603,
+ "model_calls": 1,
+ "model_errors": 1,
+ "tool_calls": 1,
+ "tool_errors": 0,
+ "input_tokens": 514,
+ "output_tokens": 48,
+ "reasoning_tokens": 0,
+ "total_tokens": 562,
+ "final_text": "",
+ "stdout": "[step 1] inspect_file({\"path\": \"/home/user/ledger-lint/runs/dev-v0.1-s7-flashlite-r1/input_messy.csv\"})\n",
+ "score": {
+  "file_ok": false,
+  "error": "no workbook"
+ }
+}

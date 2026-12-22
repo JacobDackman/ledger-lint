@@ -1,0 +1,25 @@
+{
+ "version": "0.1",
+ "release": "ledger-lint@0.1.0",
+ "environment": "eval-dev",
+ "model": "gemini-3.5-flash-lite",
+ "csv": "eval/files/s31i.csv",
+ "trace_id": "eac33f97294c4dea897f343fd6a98881",
+ "agent_span_id": "90e34f49a8221a08",
+ "status": "crash: ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on",
+ "wall_s": 18.621,
+ "model_calls": 6,
+ "model_errors": 1,
+ "tool_calls": 6,
+ "tool_errors": 1,
+ "input_tokens": 5450,
+ "output_tokens": 822,
+ "reasoning_tokens": 0,
+ "total_tokens": 6272,
+ "final_text": "",
+ "stdout": "[step 1] inspect_file({\"path\": \"/home/user/ledger-lint/runs/dev-v0.1-s31i-flashlite-r1/input_messy.csv\"})\n[step 2] clean_rows({\"path\": \"/home/user/ledger-lint/runs/dev-v0.1-s31i-flashlite-r1/input_messy.csv\"})\n[step 3] clean_rows({})\n[step 4] dedupe({})\n[step 5] list_vendors({})\n[step 6] set_vendor_map({\"mapping\": [{\"category\": \"Software & Subscriptions\", \"description\": \"ADOBE  CREATIVE CLOUD\", \"vendor\": \"Adobe\"}, {\"desc)\n",
+ "score": {
+  "file_ok": false,
+  "error": "no workbook"
+ }
+}

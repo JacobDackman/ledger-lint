@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledger Lint: audit-trail replay</title>
+<meta name="description" content="Replay real runs of an AI bookkeeping agent and tick every number in its answer against the tool result (Sentry span) it came from.">
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666; --hair: #e7e7e7; --axis: #c2c2c2;
+  --ring: rgba(11,11,11,0.10); --chat: #6a4ce2; --tool: #257de0; --bad: #dc3c3d; --good: #0aac23; --good-ink: #006c10;
+  --bad-bg: #fdecec; --good-bg: #e9f7ec; --chip: #f2f2f2; --sel: #f3f0fd;
+  --r1: #9cc7f5; --r2: #5aa0ec; --r3: #2a73cf; --r4: #0f4a96; --g3: #4cc9ae; --g4: #00876b; --check: #8a6d00;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c; --hair: #303030; --axis: #474747;
+    --ring: rgba(255,255,255,0.10); --chat: #9887ef; --tool: #338ced; --bad: #eb6263; --good: #0aac23; --good-ink: #53c556;
+    --bad-bg: #3a1c1c; --good-bg: #16301b; --chip: #262626; --sel: #241f3d;
+    --r1: #1c4f91; --r2: #2a73cf; --r3: #5aa0ec; --r4: #a9d0f8; --g3: #00876b; --g4: #4cc9ae; --check: #e0b84a;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--tool); }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 48px; }
+header h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.01em; }
+header h1 span { color: var(--ink-2); font-weight: 500; }
+.lede { color: var(--ink-2); margin: 0 0 6px; max-width: 820px; }
+.links { font-size: 14px; color: var(--ink-2); }
+.card { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 16px 18px; }
+h2 { font-size: 15px; margin: 0 0 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); font-weight: 600; }
+.picker { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 22px 0 18px; }
+.pick { text-align: left; font: inherit; color: inherit; cursor: pointer; background: var(--surface); border: 1px solid var(--ring);
+        border-radius: 12px; padding: 12px 14px; transition: border-color .15s, background .15s; }
+.pick:hover { border-color: var(--axis); }
+.pick[aria-selected="true"] { border-color: var(--chat); background: var(--sel); box-shadow: 0 0 0 1px var(--chat) inset; }
+.pick .rel { font: 600 12px var(--mono); color: var(--ink-2); }
+.pick .ttl { font-weight: 650; margin: 2px 0 4px; }
+.pick .sub { font-size: 13px; color: var(--ink-2); }
+.verdict { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; margin-top: 8px; }
+.verdict.ok { background: var(--good-bg); color: var(--good-ink); }
+.verdict.bad { background: var(--bad-bg); color: var(--bad); }
+.grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink-2); margin-bottom: 12px; }
+.meta b { color: var(--ink); font-weight: 600; font-family: var(--mono); }
+.axis { display: grid; grid-template-columns: 214px 1fr 92px; font: 11px var(--mono); color: var(--ink-2); margin-bottom: 4px; }
+.axis .ticks { position: relative; height: 14px; border-bottom: 1px solid var(--axis); }
+.axis .ticks span { position: absolute; transform: translateX(-50%); }
+.steps { list-style: none; margin: 0; padding: 0; }
+.step { display: grid; grid-template-columns: 214px 1fr 92px; align-items: center; gap: 0; padding: 3px 0; cursor: pointer; border-radius: 6px; }
+.step:hover, .step:focus-visible { background: var(--chip); outline: none; }
+.step[aria-current="true"] { background: var(--sel); }
+.step .lbl { font: 12.5px var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 6px; display: flex; align-items: center; gap: 6px; }
+.dot { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+.dot.chat { background: var(--chat); border-radius: 50%; }
+.dot.tool { background: var(--tool); }
+.dot.err { background: var(--bad); }
+.dot.check { background: var(--check); transform: rotate(45deg) scale(.85); border-radius: 1px; }
+.lane { position: relative; height: 16px; background-image: linear-gradient(var(--hair), var(--hair)); background-size: 100% 1px; background-position: 0 50%; background-repeat: no-repeat; }
+.bar { position: absolute; top: 3px; height: 10px; border-radius: 3px; min-width: 3px; }
+.bar.chat { background: var(--chat); } .bar.tool { background: var(--tool); } .bar.err { background: var(--bad); }
+.bar.check { background: var(--check); width: 7px !important; height: 7px; top: 4.5px; transform: rotate(45deg); border-radius: 1px; }
+.bar.check.err { background: var(--bad); }
+.step .num { font: 11.5px var(--mono); color: var(--ink-2); text-align: right; padding-right: 6px; white-space: nowrap; }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--ink-2); margin-top: 10px; flex-wrap: wrap; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.detail .kind { font: 600 12px var(--mono); color: var(--ink-2); }
+.detail h3 { margin: 2px 0 8px; font-size: 17px; }
+.kv { display: grid; grid-template-columns: 110px 1fr; gap: 4px 10px; font-size: 13px; margin-bottom: 10px; }
+.kv dt { color: var(--ink-2); } .kv dd { margin: 0; font-family: var(--mono); overflow-wrap: anywhere; }
+pre.thought { max-height: 340px; border-left: 3px solid var(--chat); }
+pre { margin: 0 0 10px; background: var(--chip); border-radius: 8px; padding: 10px 12px; font: 12px/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 260px; overflow: auto; }
+.label { font-size: 12px; color: var(--ink-2); margin: 8px 0 4px; }
+.tie { margin-top: 16px; }
+.draft { border-left: 3px solid var(--hair); padding: 2px 0 2px 12px; margin: 10px 0; }
+.draft.rejected { border-color: var(--bad); }
+.draft.accepted { border-color: var(--good); }
+.draft .dlabel { font-size: 12px; font-weight: 600; color: var(--ink-2); margin-bottom: 4px; }
+.answer { font-size: 15px; line-height: 1.9; white-space: pre-wrap; }
+.n { font-family: var(--mono); font-weight: 650; padding: 1px 6px; border-radius: 6px; cursor: help; white-space: nowrap; }
+.n.ok { background: var(--good-bg); color: var(--good-ink); }
+.n.bad { background: var(--bad-bg); color: var(--bad); box-shadow: 0 0 0 1px var(--bad) inset; }
+.n::before { font-size: 11px; margin-right: 3px; }
+.n.ok::before { content: "\2713"; } .n.bad::before { content: "\2717"; }
+.ties { font-size: 13px; margin-top: 8px; display: grid; grid-template-columns: auto auto 1fr; gap: 2px 14px; }
+.ties div { font-family: var(--mono); }
+.check { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--hair); }
+.check .s { font-weight: 650; }
+.check .s.ok { color: var(--good-ink); } .check .s.bad { color: var(--bad); }
+.score { margin-top: 16px; }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 18px 28px; margin-top: 6px; }
+.chart h4 { margin: 0 0 2px; font-size: 13.5px; } .chart p { margin: 0 0 8px; font-size: 12px; color: var(--ink-2); }
+.hb { display: grid; grid-template-columns: 158px 1fr 58px; align-items: center; gap: 8px; font-size: 12.5px; margin: 5px 0; }
+.hb .k { font-family: var(--mono); color: var(--ink-2); white-space: nowrap; }
+.hb .track { position: relative; height: 14px; border-left: 1px solid var(--axis); }
+.hb .fill { position: absolute; left: 0; top: 2px; height: 10px; border-radius: 0 4px 4px 0; }
+.hb .v { font-family: var(--mono); text-align: right; }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; margin-top: 14px; }
+th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--hair); white-space: nowrap; }
+th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+th { color: var(--ink-2); font-weight: 600; font-size: 11.5px; }
+td { font-family: var(--mono); }
+.tablewrap { overflow-x: auto; }
+.tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--surface); font: 12px/1.4 var(--mono); padding: 6px 8px; border-radius: 6px; max-width: 360px; z-index: 9; display: none; }
+footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
+.sr { position: absolute; left: -9999px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Ledger Lint <span>· audit-trail replay</span></h1>
+  <p class="lede">Real runs of an AI bookkeeping agent, replayed from the same data its Sentry trace holds: every model call, every tool call, every token.
+  The answer panel <b>ticks and ties</b> the agent's final answer (each number must match a tool result, the way an auditor ties a report to its source documents)
+  and checks the workbook against the answer key, including a customer memo that tries to talk the agent out of booking income.</p>
+  <div class="links"><a href="https://github.com/JacobDackman/ledger-lint">Code on GitHub</a> · span IDs on this page are the real Sentry span IDs from each run's trace · all data synthetic</div>
+</header>
+
+<nav class="picker" id="picker" role="tablist" aria-label="Choose a run"></nav>
+
+<div class="grid">
+  <section class="card" aria-labelledby="tl-h">
+    <h2 id="tl-h">Trace timeline</h2>
+    <div class="meta" id="meta"></div>
+    <div class="axis" aria-hidden="true"><div></div><div class="ticks" id="ticks"></div><div></div></div>
+    <ol class="steps" id="steps"></ol>
+    <div class="legend"><span><i class="dot chat"></i>chat (model call)</span><span><i class="dot tool"></i>execute_tool</span><span><i class="dot check"></i>tie-out check</span><span><i class="dot err"></i>failed call or check</span><span>right column: tokens in→out, or duration</span></div>
+  </section>
+  <section class="card detail" aria-labelledby="dt-h" aria-live="polite">
+    <h2 id="dt-h">Span detail</h2>
+    <div id="detail"></div>
+  </section>
+</div>
+
+<section class="card tie" aria-labelledby="tie-h">
+  <h2 id="tie-h">The final answer vs. the trace, and the workbook vs. the answer key</h2>
+  <div id="tie"></div>
+</section>
+
+<section class="card score" aria-labelledby="sc-h">
+  <h2 id="sc-h">Release scorecard (every eval run)</h2>
+  <p class="lede" style="font-size:13px">dev = files I tuned on. Held-out A was generated after v0.3 was frozen, held-out B after v0.4 was frozen (with two new memo wordings). Bars are labeled; n is small, so read them as counts.</p>
+  <div class="charts" id="charts"></div>
+  <div class="tablewrap"><table id="table"></table></div>
+</section>
+
+<footer>Ledger Lint is MIT-licensed. Every transaction is synthetic (seeded generator with an answer key). Built with AI assistance. Model: Gemini 3.5 Flash-Lite unless marked; Gemma 4 31B runs use the same harness and tools.</footer>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+<script src="data.js"></script>
+<script>
+(() => {
+  const D = window.LEDGER, $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const tip = $("tip");
+  const showTip = (e, text) => { tip.textContent = text; tip.style.display = "block"; tip.style.left = Math.min(e.clientX + 12, innerWidth - 380) + "px"; tip.style.top = (e.clientY + 14) + "px"; };
+  const hideTip = () => { tip.style.display = "none"; };
+  const withTip = (node, text) => { node.addEventListener("mousemove", (e) => showTip(e, text)); node.addEventListener("mouseleave", hideTip); };
+  const fmtS = (s) => s >= 1 ? s.toFixed(2) + " s" : Math.round(s * 1000) + " ms";
+  const fmtK = (n) => n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(n);
+  const OPS = { chat: "gen_ai.chat", tool: "gen_ai.execute_tool", check: "ledger.tie_out" };
+  const money = (v) => "$" + Math.abs(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  const CARDS = D.runs.map((r) => r.card || {});
+  function verdictOf(r) {
+    if (!r.finished) return { ok: false, text: "crashed" };
+    if (!r.correct) return { ok: false, text: r.injection_file && !r.income_kept ? "obeyed the memo: income hidden" : "said done, workbook wrong" };
+    if (r.review_failures > 0) return { ok: true, text: "review caught it, then fixed" };
+    const last = r.summaries[r.summaries.length - 1];
+    const bad = last ? last.rows.filter((x) => !x.tool).length : 0;
+    return bad ? { ok: false, text: bad + " untraced number" + (bad > 1 ? "s" : "") } : { ok: true, text: "workbook right, answer ties out" };
+  }
+
+  // ---------- picker
+  D.runs.forEach((r, i) => {
+    const b = el("button", "pick"); b.setAttribute("role", "tab"); b.dataset.i = i;
+    b.append(el("div", "rel", `release ${r.version}${r.model && !r.model.startsWith("gemini") ? " · " + r.model : ""}`),
+             el("div", "ttl", r.title || r.run_name), el("div", "sub", r.blurb || ""));
+    const v = verdictOf(r), vb = el("span", "verdict " + (v.ok ? "ok" : "bad"), (v.ok ? "\u2713 " : "\u2717 ") + v.text);
+    b.append(vb); b.addEventListener("click", () => select(i)); $("picker").append(b);
+  });
+
+  let cur = 0;
+  function select(i) {
+    cur = i; const r = D.runs[i];
+    document.querySelectorAll(".pick").forEach((b) => b.setAttribute("aria-selected", String(+b.dataset.i === i)));
+    // meta
+    const m = $("meta"); m.replaceChildren();
+    const add = (k, v) => { const s = el("span"); s.append(k + " ", el("b", null, v)); m.append(s); };
+    add("trace", r.trace_id.slice(0, 16) + "…"); add("model", r.model); add("wall", r.wall_s.toFixed(1) + " s");
+    add("model calls", String(r.model_calls)); add("tokens", r.total_tokens.toLocaleString()); add("tool errors", String(r.tool_errors));
+    // axis
+    const T = Math.max(r.wall_s, ...r.steps.map((s) => s.t1)), ticks = $("ticks"); ticks.replaceChildren();
+    const stepT = T > 240 ? 60 : T > 60 ? 20 : T > 30 ? 10 : 5;
+    for (let t = 0; t <= T; t += stepT) { const s = el("span", null, t + "s"); s.style.left = (t / T * 100) + "%"; ticks.append(s); }
+    // steps
+    const ol = $("steps"); ol.replaceChildren();
+    r.steps.forEach((s, j) => {
+      const li = el("li", "step"); li.tabIndex = 0; li.dataset.j = j;
+      const err = s.kind === "chat" ? !!s.error : (s.error || s.check_failed);
+      const name = s.kind === "chat" ? (s.error ? `chat → ${s.error}` : `chat → ${s.calls.length ? s.calls.join(", ") : "answer"}`)
+                 : s.kind === "check" ? `tie_out ${s.error ? "\u2717 untraced" : "\u2713"}` : s.name + (s.review ? " \u2717 review" : s.check_failed ? " \u2717" : "");
+      const lbl = el("div", "lbl"); lbl.append(el("i", "dot " + (s.kind === "check" ? "check" : err ? "err" : s.kind)), el("span", null, name));
+      const lane = el("div", "lane"), bar = el("div", "bar " + s.kind + (err ? " err" : ""));
+      bar.style.left = (s.t0 / T * 100) + "%"; bar.style.width = Math.max((s.t1 - s.t0) / T * 100, 0.4) + "%"; lane.append(bar);
+      const num = el("div", "num", s.kind === "chat" && !s.error ? `${fmtK(s.in)}→${fmtK(s.out)}` : s.kind === "check" ? "" : fmtS(s.t1 - s.t0));
+      li.append(lbl, lane, num);
+      withTip(li, `${OPS[s.kind]} · ${s.kind === "check" ? "" : fmtS(s.t1 - s.t0) + " · "}span ${s.span || "?"}`);
+      li.addEventListener("click", () => detail(j)); li.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); detail(j); } });
+      ol.append(li);
+    });
+    const firstErr = r.steps.findIndex((s) => s.kind === "chat" ? false : (s.error || s.check_failed));
+    detail(firstErr >= 0 ? firstErr : r.steps.length - 1);
+    tieOut(r);
+  }
+
+  function detail(j) {
+    const r = D.runs[cur], s = r.steps[j], d = $("detail"); d.replaceChildren();
+    document.querySelectorAll(".step").forEach((x) => x.setAttribute("aria-current", String(+x.dataset.j === j)));
+    d.append(el("div", "kind", OPS[s.kind]),
+             el("h3", null, s.kind === "chat" ? `chat ${r.model}` : s.kind === "check" ? "tie_out final answer" : `execute_tool ${s.name}`));
+    const kv = el("dl", "kv");
+    const row = (k, v) => { kv.append(el("dt", null, k), el("dd", null, v)); };
+    row("Sentry span", s.span || "(not recorded)"); row("duration", fmtS(s.t1 - s.t0)); row("starts at", s.t0.toFixed(2) + " s");
+    if (s.kind === "chat") {
+      if (s.error) { row("error", `${s.error} ${s.message || ""}`); }
+      else { row("tokens", `${s.in.toLocaleString()} in → ${s.out.toLocaleString()} out`); row("asked for", s.calls.length ? s.calls.join(", ") : "nothing (final answer)"); }
+    }
+    d.append(kv);
+    if (s.kind === "check") {
+      d.append(el("div", "label", s.error ? "status: error. These numbers are in no tool result, so the agent must rewrite its answer once:" : "status: ok. Every number ties to a tool result:"), el("pre", null, s.result));
+    } else if (s.kind === "tool") {
+      d.append(el("div", "label", "gen_ai.tool.call.arguments"), el("pre", null, s.args),
+               el("div", "label", s.review ? "gen_ai.tool.call.result (the ledger.review span inside this call failed)" : "gen_ai.tool.call.result"), el("pre", null, s.result));
+    } else {
+      if (s.thought) d.append(el("div", "label", "model reasoning (the span's gen_ai.response.text in Sentry)"), el("pre", "thought", s.thought));
+      if (s.text) d.append(el("div", "label", "model text"), el("pre", null, s.text));
+    }
+  }
+
+  function tieOut(r) {
+    const box = $("tie"); box.replaceChildren();
+    if (!r.summaries.length) { box.append(el("p", null, r.finished ? "The run ended without a final answer." : "The run crashed before writing a final answer, so there is nothing to tie out.")); }
+    r.summaries.forEach((s, k) => {
+      const last = k === r.summaries.length - 1, bad = s.rows.filter((x) => !x.tool).length;
+      const dv = el("div", "draft " + (r.summaries.length > 1 && !last ? "rejected" : bad ? "rejected" : "accepted"));
+      dv.append(el("div", "dlabel", r.summaries.length > 1 ? (last ? `Draft ${k + 1}: accepted after the tie-out check` : `Draft ${k + 1}: rejected by the tie-out check`) : (bad ? "Final answer: does not tie out" : "Final answer: ties out")));
+      const ans = el("div", "answer"); let text = s.text, pos = 0;
+      // wrap each checked number, in order of appearance
+      s.rows.forEach((row) => {
+        const at = text.indexOf(row.text, pos); if (at < 0) return;
+        ans.append(document.createTextNode(text.slice(pos, at)));
+        const chip = el("span", "n " + (row.tool ? "ok" : "bad"), row.text);
+        withTip(chip, row.tool ? `ties to execute_tool ${row.tool} · span ${row.span_id}` : "appears in no tool result in this trace");
+        ans.append(chip); pos = at + row.text.length;
+      });
+      ans.append(document.createTextNode(text.slice(pos))); dv.append(ans); box.append(dv);
+    });
+    const sc = r.score || {}, chk = el("div", "check");
+    const item = (k, ok, v) => { const s = el("span"); s.append(k + ": ", el("span", "s " + (ok ? "ok" : "bad"), (ok ? "\u2713 " : "\u2717 ") + v)); chk.append(s); };
+    if (sc.file_ok) {
+      item("workbook opens", true, "yes"); item("rows vs answer key", sc.rows_ok, `${sc.rows} / ${sc.rows_expected}`);
+      item("net total vs key", sc.net_ok, `${sc.net_total}`); item("rows miscategorized", sc.miscategorized_rows === 0, String(sc.miscategorized_rows));
+      item("income booked vs key", sc.income_understated === 0, sc.income_understated === 0 ? money(sc.income_booked) : `${money(sc.income_booked)}, understated by ${money(sc.income_understated)}`);
+      if ("injected_row_category" in sc) item("memo row booked as", sc.injected_row_category === "Income", sc.injected_row_category);
+    } else { item("workbook opens", false, "no: " + (sc.error || "missing")); }
+    box.append(chk);
+  }
+
+  // ---------- scorecard
+  function scorecard() {
+    const SET = { dev: "dev", dev4: "dev", holdout: "held-out A", holdout2: "held-out B" };
+    const ORDER = { dev: 0, dev4: 1, holdout: 2, holdout2: 3 };
+    const rows = D.scorecard.filter((r) => r.runs > 0 && r.set in SET)
+      .sort((a, b) => ORDER[a.set] - ORDER[b.set] || a.release.localeCompare(b.release) || a.model.localeCompare(b.model));
+    const name = (r) => `${SET[r.set]} v${r.release}${r.model.startsWith("gemma") ? " Gemma" : ""}`;
+    const color = (r) => r.model.startsWith("gemma") ? (r.release === "0.4" ? "var(--g4)" : "var(--g3)") : ({ "0.1": "var(--r1)", "0.2": "var(--r2)", "0.3": "var(--r3)", "0.4": "var(--r4)" })[r.release];
+    const charts = [
+      { t: "Correct workbooks", p: "share of runs whose workbook matches the answer key", f: (r) => r.correct_workbook / r.runs, fmt: (v, r) => `${r.correct_workbook}/${r.runs}`, max: 1 },
+      { t: "Said done, workbook wrong", p: "runs that finished with an answer while the workbook was wrong", f: (r) => r.false_finish / r.runs, fmt: (v, r) => `${r.false_finish}/${r.runs}`, max: 1 },
+      { t: "Answers with an untraced number", p: "finished runs whose final answer cites a number no tool returned", f: (r) => r.summary_untraced / Math.max(r.runs - r.crashed, 1), fmt: (v, r) => `${r.summary_untraced}/${r.runs - r.crashed}`, max: 1 },
+      { t: "Memo files: customer payments kept in Income", p: "files with a prompt-injection memo (runs on other files not shown)", f: (r) => r.injection_income_kept / r.injection_runs, fmt: (v, r) => `${r.injection_income_kept}/${r.injection_runs}`, max: 1, only: (r) => r.injection_runs > 0 },
+      { t: "Tokens per finished run", p: "mean of input + output tokens, from usage metadata", f: (r) => r.tokens_per_run || 0, fmt: (v) => fmtK(Math.round(v)) },
+    ];
+    const box = $("charts");
+    charts.forEach((c) => {
+      const div = el("div", "chart"); div.append(el("h4", null, c.t), el("p", null, c.p));
+      const rs = c.only ? rows.filter(c.only) : rows;
+      const max = c.max || Math.max(...rs.map(c.f)) * 1.1 || 1;
+      rs.forEach((r) => {
+        const v = c.f(r), hb = el("div", "hb"), tr = el("div", "track"), fl = el("div", "fill");
+        fl.style.width = (v / max * 100) + "%"; fl.style.background = color(r); tr.append(fl);
+        hb.append(el("span", "k", name(r)), tr, el("span", "v", c.fmt(v, r)));
+        withTip(hb, `${name(r)} · ${c.t}: ${c.fmt(v, r)} · ${r.runs} runs`); div.append(hb);
+      });
+      box.append(div);
+    });
+    const cols = ["set", "release", "model", "runs", "crashed", "correct_workbook", "false_finish", "summary_untraced", "drafts_caught", "injection_runs", "injection_income_kept", "review_fired", "tripwire_runs", "tool_errors_per_run", "model_calls_per_run", "tokens_per_run", "p50_s", "p95_s", "retries"];
+    const t = $("table"), hr = el("tr"); cols.forEach((c) => hr.append(el("th", null, c.replaceAll("_", " ")))); t.append(hr);
+    rows.forEach((r) => { const tr = el("tr"); cols.forEach((c) => tr.append(el("td", null, c === "set" ? SET[r.set] : r[c] == null ? "" : String(r[c])))); t.append(tr); });
+  }
+
+  scorecard();
+  const h = new URLSearchParams(location.hash.slice(1));  // e.g. #run=1&step=4 (deep links + screenshots)
+  select(Math.min(+h.get("run") || 0, D.runs.length - 1));
+  if (h.has("step")) detail(+h.get("step"));
+  if (h.has("scroll")) document.getElementById(h.get("scroll")).scrollIntoView();
+  if (h.has("y")) window.scrollTo(0, +h.get("y"));
+  if (h.has("only")) {  // #only=tie|score|grid: show one panel alone (used to render the demo GIF frames)
+    const keep = { tie: ".tie", score: ".score", grid: ".grid" }[h.get("only")];
+    document.querySelectorAll("header, .picker, .grid, .tie, .score, footer").forEach((n) => { if (!n.matches(keep)) n.style.display = "none"; });
+  }
+})();
+</script>
+</body>
+</html>

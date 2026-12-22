@@ -1,0 +1,36 @@
+{
+ "events": [
+  {
+   "type": "model",
+   "t0": 0.877,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "a2e57883b63d3db0",
+   "t1": 104.2,
+   "error": "ReadError",
+   "message": "[Errno 104] Connection reset by peer"
+  }
+ ],
+ "spans": [
+  {
+   "name": "invoke_agent Ledger Lint",
+   "op": "gen_ai.invoke_agent",
+   "span_id": "aa45056e29eec01c",
+   "trace_id": "ec104c88a00742a896ef358137f00b18",
+   "t": 0.876
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "a2e57883b63d3db0",
+   "trace_id": "ec104c88a00742a896ef358137f00b18",
+   "t": 0.876
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "91b539e0f2966285",
+   "trace_id": "ec104c88a00742a896ef358137f00b18",
+   "t": 0.889
+  }
+ ]
+}

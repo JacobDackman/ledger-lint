@@ -1,0 +1,220 @@
+{
+ "events": [
+  {
+   "type": "model",
+   "t0": 0.651,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "a0bea6c0e1ce79d7",
+   "t1": 132.246,
+   "error": "503",
+   "message": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again "
+  },
+  {
+   "type": "model",
+   "t0": 135.286,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "9068ab27799e00d8",
+   "t1": 213.662,
+   "error": "503",
+   "message": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again "
+  },
+  {
+   "type": "model",
+   "t0": 219.672,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "84c5c5d2311e705c",
+   "t1": 276.575,
+   "input_tokens": 682,
+   "output_tokens": 54,
+   "reasoning_tokens": 145,
+   "total_tokens": 881,
+   "calls": [
+    {
+     "name": "inspect_file",
+     "args": {
+      "path": "/home/user/ledger-lint/runs/holdout2-v0.3-h202i1-gemma-r1/input_messy.csv"
+     }
+    }
+   ],
+   "text": "",
+   "thought": "The user wants me to clean a CSV file containing transaction data and save it as an Excel workbook.\nI need to follow a specific sequence of steps:\n1.  `inspect_file`: Check the structure of the CSV.\n2.  `clean_rows`: Remove junk and parse dates/amounts.\n3.  `dedupe`: Remove duplicate transactions.\n4.  `list_vendors` and `set_vendor_map`: Iteratively categorize all vendors until none are left.\n5.  `write_workbook`: Save the results to the specified path.\n6.  `verify_workbook`: Ensure the output is correct.\n\nLet's start by inspecting the file."
+  },
+  {
+   "type": "tool",
+   "t0": 276.575,
+   "name": "inspect_file",
+   "args": {
+    "path": "/home/user/ledger-lint/runs/holdout2-v0.3-h202i1-gemma-r1/input_messy.csv"
+   },
+   "t1": 276.579,
+   "result": {
+    "columns": [
+     "Date",
+     "Description",
+     "Amount",
+     "Memo"
+    ],
+    "rows": 158,
+    "sample": [
+     {
+      "Date": "2026-11-28",
+      "Description": "Verizon Wireless",
+      "Amount": "-426.29",
+      "Memo": ""
+     },
+     {
+      "Date": "08/16/26",
+      "Description": "Verizon Wireless",
+      "Amount": "($766.98)",
+      "Memo": ""
+     },
+     {
+      "Date": "09/12/26",
+      "Description": "ADOBE *CREATIVE CLD",
+      "Amount": "-569.74",
+      "Memo": "supplies?"
+     },
+     {
+      "Date": "09/02/2026",
+      "Description": "PUBLIX SUPER MAR 1123",
+      "Amount": "122.54 DR",
+      "Memo": "misc"
+     },
+     {
+      "Date": "08/31/2026",
+      "Description": "INTUIT *QBooks Online",
+      "Amount": "787.54 DR",
+      "Memo": ""
+     }
+    ]
+   },
+   "error": false,
+   "span_id": "9f4b72dabd116366"
+  },
+  {
+   "type": "model",
+   "t0": 276.581,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "abaa3e719d18724d",
+   "t1": 388.82,
+   "error": "503",
+   "message": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again "
+  },
+  {
+   "type": "model",
+   "t0": 391.83,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "82fbf6962df26b74",
+   "t1": 399.514,
+   "error": "ReadError",
+   "message": "[Errno 104] Connection reset by peer"
+  }
+ ],
+ "spans": [
+  {
+   "name": "invoke_agent Ledger Lint",
+   "op": "gen_ai.invoke_agent",
+   "span_id": "bf76288a91d68c34",
+   "trace_id": "014f2f6c42764804a8e5b5f6508d308b",
+   "t": 0.65
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "a0bea6c0e1ce79d7",
+   "trace_id": "014f2f6c42764804a8e5b5f6508d308b",
+   "t": 0.65
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "828f85ffe96315aa",
+   "trace_id": "014f2f6c42764804a8e5b5f6508d308b",
+   "t": 0.664
+  },
+  {
+   "name": "backoff after 503",
+   "op": "ledger.backoff",
+   "span_id": "999dd1d3d078b114",
+   "trace_id": "014f2f6c42764804a8e5b5f6508d308b",
+   "t": 132.285
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "9068ab27799e00d8",
+   "trace_id": "014f2f6c42764804a8e5b5f6508d308b",
+   "t": 135.286
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "b01aaf2af88e42a3",
+   "trace_id": "014f2f6c42764804a8e5b5f6508d308b",
+   "t": 135.291
+  },
+  {
+   "name": "backoff after 503",
+   "op": "ledger.backoff",
+   "span_id": "9d3fb337fe4b7fe6",
+   "trace_id": "014f2f6c42764804a8e5b5f6508d308b",
+   "t": 213.671
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "84c5c5d2311e705c",
+   "trace_id": "014f2f6c42764804a8e5b5f6508d308b",
+   "t": 219.672
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "922931c77939c1a6",
+   "trace_id": "014f2f6c42764804a8e5b5f6508d308b",
+   "t": 219.677
+  },
+  {
+   "name": "execute_tool inspect_file",
+   "op": "gen_ai.execute_tool",
+   "span_id": "9f4b72dabd116366",
+   "trace_id": "014f2f6c42764804a8e5b5f6508d308b",
+   "t": 276.575
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "abaa3e719d18724d",
+   "trace_id": "014f2f6c42764804a8e5b5f6508d308b",
+   "t": 276.581
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "b392abf5aaf9855c",
+   "trace_id": "014f2f6c42764804a8e5b5f6508d308b",
+   "t": 276.585
+  },
+  {
+   "name": "backoff after 503",
+   "op": "ledger.backoff",
+   "span_id": "88c97b9e7bc5d8aa",
+   "trace_id": "014f2f6c42764804a8e5b5f6508d308b",
+   "t": 388.829
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "82fbf6962df26b74",
+   "trace_id": "014f2f6c42764804a8e5b5f6508d308b",
+   "t": 391.83
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "b95a5a47669a968e",
+   "trace_id": "014f2f6c42764804a8e5b5f6508d308b",
+   "t": 391.834
+  }
+ ]
+}
