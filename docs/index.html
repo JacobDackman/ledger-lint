@@ -33,9 +33,12 @@ header h1 span { color: var(--ink-2); font-weight: 500; }
 .links { font-size: 14px; color: var(--ink-2); }
 .card { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 16px 18px; }
 h2 { font-size: 15px; margin: 0 0 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); font-weight: 600; }
-.picker { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 22px 0 18px; }
+.picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin: 22px 0 18px; }
 .pick { text-align: left; font: inherit; color: inherit; cursor: pointer; background: var(--surface); border: 1px solid var(--ring);
-        border-radius: 12px; padding: 12px 14px; transition: border-color .15s, background .15s; }
+        border-radius: 12px; padding: 12px 14px; transition: border-color .15s, background .15s;
+        display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; }
+.pick .verdict { margin-top: auto; }
+.pick .sub { margin-bottom: 8px; }
 .pick:hover { border-color: var(--axis); }
 .pick[aria-selected="true"] { border-color: var(--chat); background: var(--sel); box-shadow: 0 0 0 1px var(--chat) inset; }
 .pick .rel { font: 600 12px var(--mono); color: var(--ink-2); }
@@ -91,14 +94,14 @@ pre { margin: 0 0 10px; background: var(--chip); border-radius: 8px; padding: 10
 .n.ok::before { content: "\2713"; } .n.bad::before { content: "\2717"; }
 .ties { font-size: 13px; margin-top: 8px; display: grid; grid-template-columns: auto auto 1fr; gap: 2px 14px; }
 .ties div { font-family: var(--mono); }
-.check { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--hair); }
-.check .s { font-weight: 650; }
-.check .s.ok { color: var(--good-ink); } .check .s.bad { color: var(--bad); }
+.wbcheck { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--hair); }
+.wbcheck .s { font-weight: 650; }
+.wbcheck .s.ok { color: var(--good-ink); } .wbcheck .s.bad { color: var(--bad); }
 .score { margin-top: 16px; }
 .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 18px 28px; margin-top: 6px; }
 .chart h4 { margin: 0 0 2px; font-size: 13.5px; } .chart p { margin: 0 0 8px; font-size: 12px; color: var(--ink-2); }
-.hb { display: grid; grid-template-columns: 158px 1fr 58px; align-items: center; gap: 8px; font-size: 12.5px; margin: 5px 0; }
-.hb .k { font-family: var(--mono); color: var(--ink-2); white-space: nowrap; }
+.hb { display: grid; grid-template-columns: 186px 1fr 58px; align-items: center; gap: 8px; font-size: 12.5px; margin: 5px 0; }
+.hb .k { font-family: var(--mono); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hb .track { position: relative; height: 14px; border-left: 1px solid var(--axis); }
 .hb .fill { position: absolute; left: 0; top: 2px; height: 10px; border-radius: 0 4px 4px 0; }
 .hb .v { font-family: var(--mono); text-align: right; }
@@ -267,7 +270,7 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
       });
       ans.append(document.createTextNode(text.slice(pos))); dv.append(ans); box.append(dv);
     });
-    const sc = r.score || {}, chk = el("div", "check");
+    const sc = r.score || {}, chk = el("div", "wbcheck");
     const item = (k, ok, v) => { const s = el("span"); s.append(k + ": ", el("span", "s " + (ok ? "ok" : "bad"), (ok ? "\u2713 " : "\u2717 ") + v)); chk.append(s); };
     if (sc.file_ok) {
       item("workbook opens", true, "yes"); item("rows vs answer key", sc.rows_ok, `${sc.rows} / ${sc.rows_expected}`);
@@ -280,7 +283,7 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
 
   // ---------- scorecard
   function scorecard() {
-    const SET = { dev: "dev", holdout: "held-out A", holdout2: "held-out B", "holdout2-norule": "held-out B, rule off", holdout3: "held-out C" };
+    const SET = { dev: "dev", holdout: "held-out A", holdout2: "held-out B", "holdout2-norule": "B, rule off", holdout3: "held-out C" };
     const ORDER = { dev: 0, holdout: 1, holdout2: 2, "holdout2-norule": 3, holdout3: 4 };
     const rows = D.scorecard.filter((r) => r.runs > 0 && r.set in SET)
       .sort((a, b) => ORDER[a.set] - ORDER[b.set] || a.release.localeCompare(b.release) || a.model.localeCompare(b.model));

@@ -4,8 +4,9 @@ Runs that are NOT lines in eval/results/*.jsonl, so nothing is hidden by leaving
                     when I replaced the batch script with one that waits for the Gemma endpoint to answer a 1-token
                     probe first (it was answering 503 "high demand"). No model call had succeeded; the run's folder
                     was then reused by the recorded attempt (trace 1e2db304..., a crash on seven 503s).
-Probes              1-token "Reply with: ok" calls to gemma-4-31b-it made before starting each Gemma run
-                    (/tmp/gemma_smart.sh). Plain API calls: no agent, no Sentry trace.
+Probes              1-token "Reply with: ok" calls to gemma-4-31b-it made before starting each Gemma run, and to
+                    gemini-3.5-flash-lite before the Flash-Lite plans (to see whether the daily quota had reset).
+                    Plain API calls: no agent, no Sentry trace.
 2026-12-22 ~03:30Z  trace 91b96cab11d64a2183ead4bbcbebf925 (environment scrub-test, release scrub-test@1): not an agent
                     run. One span with test attributes, sent to find out why ledger.tokens.* never reached Sentry
                     (numeric attributes whose key contains token/secret/auth/password are dropped; string ones are
@@ -21,3 +22,10 @@ The agent's next print then failed (OSError [Errno 5], its terminal was gone) an
 Its workbook had already passed verify and been published at step 10 (the review blocked the first draft at step 7).
 The result line in gate5.jsonl was added by hand from runs/gate5-v0.5-h203i2-gemma-r3/run.json. run_matrix now records
 a timeout as a result line instead of raising, and the limit is LEDGER_RUN_TIMEOUT (default 3600 s).
+
+Sentry's counts vs these files. Sentry also holds runs that are not scored here: manual runs (environment dev) and
+smoke runs (environment eval; smoke5 is in eval-dev), so its per-release run counts are higher. One scored attempt has
+no agent span in Sentry: holdout2r-v0.4-h203i2-gemma-r4 (trace 798faa977b414d2db3f24704942d79c2, a dropped connection
+after 29 s). Its first chat span, one backoff span and one retried-503 warning arrived; its invoke_agent span and the
+crash did not. Run-level attributes (ledger.steps, ledger.retries, ledger.tool_errors) are written when a run ends
+normally, so crashed runs add to Sentry's run count but not to the dashboard columns built from those attributes.

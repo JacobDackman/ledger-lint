@@ -193,14 +193,15 @@ COST = os.path.join(ROOT, "eval", "results", "sentry_cost_by_trace.json")
 def cost():
     """Sentry's cost estimate per run, per release x model x set. The input file holds, for every trace with
     gen_ai.chat spans, Sentry's sum(gen_ai.cost.total_tokens) and sum(gen_ai.usage.total_tokens), read through the
-    Events API (dataset=spans, query span.op:gen_ai.chat, sampling=HIGHEST_ACCURACY, grouped by trace)."""
+    Events API (dataset=spans, query span.op:gen_ai.chat, sampling=HIGHEST_ACCURACY, grouped by trace). Keys are
+    trace ids or their first 12 hex digits."""
     if not os.path.exists(COST):
         print("no", COST); return
     data = json.load(open(COST))
-    per = data["traces"]
+    per = {k[:12]: v for k, v in data["traces"].items()}
     groups = collections.defaultdict(list)
     for r in load():
-        t = r.get("trace_id")
+        t = (r.get("trace_id") or "")[:12]
         if t in per:
             groups[group_of(r)].append((per[t]["cost"], per[t]["tokens"], r.get("total_tokens") or 0, r["finished"]))
     print(f"Sentry cost estimate (read {data['read_at']}): {len(per)} traces with model calls, total ${sum(v['cost'] for v in per.values()):.4f}")
