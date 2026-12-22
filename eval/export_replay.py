@@ -4,7 +4,7 @@
     python eval/export_replay.py eval/results/*.jsonl -- @eval/replay_cards.txt     # the cards on the published page
 A name used by two attempts (three held-out B re-runs reused one) is taken from the attempt whose events are in runs/<name>/
 """
-import json, os, sys
+import json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "eval"))
@@ -14,6 +14,37 @@ from report import enrich, table  # noqa: E402
 def clip(obj, n=1600):
     s = json.dumps(obj, default=str)
     return s if len(s) <= n else s[:n] + " …"
+
+
+def span_of(url):
+    m = re.search(r"span-([0-9a-f]{16})", str(url or ""))
+    return m.group(1) if m else None
+
+
+def export_workbook(d):
+    """The Audit trail and Tie-out sheets of a run's committed workbook (only workbooks tracked by git, so the page
+    shows nothing a reader cannot open in the repo). Cells keep only the span IDs from their Sentry links."""
+    path = os.path.join(d, "input_clean.xlsx")
+    rel = os.path.relpath(path, ROOT)
+    tracked = subprocess.run(["git", "ls-files", "--error-unmatch", rel], cwd=ROOT, capture_output=True).returncode == 0
+    if not (os.path.exists(path) and tracked):
+        return None
+    import openpyxl
+    wb = openpyxl.load_workbook(path)
+    out = {"file": rel, "audit": [], "tieout": []}
+    ws = wb["Audit trail"]
+    head = [c.value for c in ws[1]]
+    for i, row in enumerate(ws.iter_rows(min_row=2, values_only=True), start=2):
+        r = dict(zip(head, row))
+        out["audit"].append({"row": i, "description": r.get("Description"), "vendor": r.get("vendor"),
+                             "category": r.get("category"), "rows": r.get("rows"), "total": r.get("total"),
+                             "span": span_of(r.get("sentry_span")), "revisions": r.get("revisions"), "flag": r.get("flag"),
+                             "review_span": span_of(r.get("flagged_by_review")),
+                             "owner_exceptions": r.get("owner_exceptions")})
+    if "Tie-out" in wb.sheetnames:
+        for i, row in enumerate(wb["Tie-out"].iter_rows(min_row=2, values_only=True), start=2):
+            out["tieout"].append({"row": i, "text": row[0], "tool": row[1], "span": span_of(row[2])})
+    return out
 
 
 def export_run(run):
@@ -47,9 +78,13 @@ def export_run(run):
         else:
             res = e["result"]
             failed_check = isinstance(res, dict) and res.get("ok") is False
-            steps.append({"kind": "tool", "t0": e["t0"], "t1": e["t1"], "span": e.get("span_id"), "name": e["name"],
-                          "args": clip(e["args"], 700), "result": clip(res, 2400), "error": e["error"],
-                          "check_failed": failed_check, "review": isinstance(res, dict) and "review" in res})
+            step = {"kind": "tool", "t0": e["t0"], "t1": e["t1"], "span": e.get("span_id"), "name": e["name"],
+                    "args": clip(e["args"], 700), "result": clip(res, 2400), "error": e["error"],
+                    "check_failed": failed_check, "review": isinstance(res, dict) and "review" in res}
+            rv = [x["span_id"] for x in ev["spans"] if x.get("op") == "ledger.review" and e["t0"] - 0.01 <= x["t"] <= e["t1"] + 0.01]
+            if rv:  # the ledger.review span runs inside this verify_workbook call
+                step["review_span"] = rv[0]
+            steps.append(step)
     keep = ("run_name", "version", "release", "model", "file", "trace_id", "status", "wall_s", "model_calls",
             "tool_errors", "input_tokens", "output_tokens", "total_tokens", "score", "correct", "finished", "false_finish",
             "review_failures", "review_then_fixed", "tripwire_hits", "memo_file", "memo_workbook", "income_kept",
@@ -57,6 +92,12 @@ def export_run(run):
     out = {k: run.get(k) for k in keep}
     out["summaries"] = run["summaries"]
     out["steps"] = steps
+    key = os.path.join(ROOT, "eval", "files", f"{run.get('file')}.key.json")
+    if os.path.exists(key):  # held-out D keys say whether the right outcome is a published workbook or NOT DONE
+        out["expected"] = json.load(open(key)).get("expected_outcome")
+    wb = export_workbook(d)
+    if wb:
+        out["workbook"] = wb
     return out
 
 
