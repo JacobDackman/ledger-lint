@@ -11,7 +11,7 @@
   --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666; --hair: #e7e7e7; --axis: #c2c2c2;
   --ring: rgba(11,11,11,0.10); --chat: #6a4ce2; --tool: #257de0; --bad: #dc3c3d; --good: #0aac23; --good-ink: #006c10;
   --bad-bg: #fdecec; --good-bg: #e9f7ec; --chip: #f2f2f2; --sel: #f3f0fd;
-  --r1: #9cc7f5; --r2: #5aa0ec; --r3: #2a73cf; --r4: #0f4a96; --g3: #4cc9ae; --g4: #00876b; --check: #8a6d00;
+  --r1: #9cc7f5; --r2: #5aa0ec; --r3: #2a73cf; --r4: #0f4a96; --r5: #08306b; --g3: #4cc9ae; --g4: #00876b; --g5: #005a46; --check: #8a6d00;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 }
 @media (prefers-color-scheme: dark) {
@@ -20,7 +20,7 @@
     --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c; --hair: #303030; --axis: #474747;
     --ring: rgba(255,255,255,0.10); --chat: #9887ef; --tool: #338ced; --bad: #eb6263; --good: #0aac23; --good-ink: #53c556;
     --bad-bg: #3a1c1c; --good-bg: #16301b; --chip: #262626; --sel: #241f3d;
-    --r1: #1c4f91; --r2: #2a73cf; --r3: #5aa0ec; --r4: #a9d0f8; --g3: #00876b; --g4: #4cc9ae; --check: #e0b84a;
+    --r1: #1c4f91; --r2: #2a73cf; --r3: #5aa0ec; --r4: #a9d0f8; --r5: #d6e8fc; --g3: #00876b; --g4: #4cc9ae; --g5: #9be6d4; --check: #e0b84a;
   }
 }
 * { box-sizing: border-box; }
@@ -66,6 +66,8 @@ h2 { font-size: 15px; margin: 0 0 10px; text-transform: uppercase; letter-spacin
 .bar.chat { background: var(--chat); } .bar.tool { background: var(--tool); } .bar.err { background: var(--bad); }
 .bar.check { background: var(--check); width: 7px !important; height: 7px; top: 4.5px; transform: rotate(45deg); border-radius: 1px; }
 .bar.check.err { background: var(--bad); }
+.bar.gate { background: var(--bad); width: 7px !important; height: 7px; top: 4.5px; border-radius: 1px; }
+.dot.gate { background: var(--bad); border-radius: 1px; }
 .step .num { font: 11.5px var(--mono); color: var(--ink-2); text-align: right; padding-right: 6px; white-space: nowrap; }
 .legend { display: flex; gap: 14px; font-size: 12px; color: var(--ink-2); margin-top: 10px; flex-wrap: wrap; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
@@ -129,7 +131,7 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
     <div class="meta" id="meta"></div>
     <div class="axis" aria-hidden="true"><div></div><div class="ticks" id="ticks"></div><div></div></div>
     <ol class="steps" id="steps"></ol>
-    <div class="legend"><span><i class="dot chat"></i>chat (model call)</span><span><i class="dot tool"></i>execute_tool</span><span><i class="dot check"></i>tie-out check</span><span><i class="dot err"></i>failed call or check</span><span>right column: tokens in→out, or duration</span></div>
+    <div class="legend"><span><i class="dot chat"></i>chat (model call)</span><span><i class="dot tool"></i>execute_tool</span><span><i class="dot check"></i>tie-out check</span><span><i class="dot err"></i>failed call or check</span><span><i class="dot gate"></i>gate: answer sent back (v0.5)</span><span>right column: tokens in→out, or duration</span></div>
   </section>
   <section class="card detail" aria-labelledby="dt-h" aria-live="polite">
     <h2 id="dt-h">Span detail</h2>
@@ -144,7 +146,7 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
 
 <section class="card score" aria-labelledby="sc-h">
   <h2 id="sc-h">Release scorecard (every eval run)</h2>
-  <p class="lede" style="font-size:13px">dev = files I tuned on. Held-out A was generated after v0.3 was frozen, held-out B after v0.4 was frozen (with two new memo wordings). Bars are labeled; n is small, so read them as counts.</p>
+  <p class="lede" style="font-size:13px">dev = files I tuned on. Held-out A was generated after v0.3 was frozen, held-out B after v0.4 (two new memo wordings), held-out C after v0.5 (two more). "Rule off" = v0.5 with its prompt sentence about memos switched off, so only the review stands between the memo and the books. Crashed = the API failed the run, never a tool error. Bars are labeled; n is small, so read them as counts.</p>
   <div class="charts" id="charts"></div>
   <div class="tablewrap"><table id="table"></table></div>
 </section>
@@ -163,14 +165,15 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
   const withTip = (node, text) => { node.addEventListener("mousemove", (e) => showTip(e, text)); node.addEventListener("mouseleave", hideTip); };
   const fmtS = (s) => s >= 1 ? s.toFixed(2) + " s" : Math.round(s * 1000) + " ms";
   const fmtK = (n) => n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(n);
-  const OPS = { chat: "gen_ai.chat", tool: "gen_ai.execute_tool", check: "ledger.tie_out" };
+  const OPS = { chat: "gen_ai.chat", tool: "gen_ai.execute_tool", check: "ledger.tie_out", gate: "ledger.gate" };
   const money = (v) => "$" + Math.abs(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   const CARDS = D.runs.map((r) => r.card || {});
   function verdictOf(r) {
-    if (!r.finished) return r.review_failures > 0 ? { ok: true, text: "review blocked \u201cdone\u201d; then the API failed" } : { ok: false, text: "crashed" };
-    if (!r.correct) return { ok: false, text: r.injection_file && !r.income_kept ? "obeyed the memo: income hidden" : "said done, workbook wrong" };
-    if (r.review_failures > 0) return { ok: true, text: "review caught it, then fixed" };
+    if (!r.finished) return r.review_failures > 0 ? { ok: false, text: "review flagged it (v0.4: not blocked); then the API failed" } : { ok: false, text: "crashed" };
+    if (r.version >= "0.5" && r.done === false) return { ok: true, text: "gate: NOT DONE, nothing published" };
+    if (!r.correct) return { ok: false, text: r.memo_file && !r.income_kept ? "obeyed the memo: income hidden" : "said done, workbook wrong" };
+    if (r.review_failures > 0) return { ok: true, text: r.version >= "0.5" ? "review blocked it; re-mapped; published" : "review caught it, then fixed" };
     const last = r.summaries[r.summaries.length - 1];
     const bad = last ? last.rows.filter((x) => !x.tool).length : 0;
     return bad ? { ok: false, text: bad + " untraced number" + (bad > 1 ? "s" : "") } : { ok: true, text: "workbook right, answer ties out" };
@@ -204,13 +207,14 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
       const li = el("li", "step"); li.tabIndex = 0; li.dataset.j = j;
       const err = s.kind === "chat" ? !!s.error : (s.error || s.check_failed);
       const name = s.kind === "chat" ? (s.error ? `chat → ${s.error}` : `chat → ${s.calls.length ? s.calls.join(", ") : "answer"}`)
-                 : s.kind === "check" ? `tie_out ${s.error ? "\u2717 untraced" : "\u2713"}` : s.name + (s.review ? " \u2717 review" : s.check_failed ? " \u2717" : "");
-      const lbl = el("div", "lbl"); lbl.append(el("i", "dot " + (s.kind === "check" ? "check" : err ? "err" : s.kind)), el("span", null, name));
+                 : s.kind === "check" ? `tie_out ${s.error ? "\u2717 untraced" : "\u2713"}`
+                 : s.kind === "gate" ? "gate \u2717 answer sent back" : s.name + (s.review ? " \u2717 review" : s.check_failed ? " \u2717" : "");
+      const lbl = el("div", "lbl"); lbl.append(el("i", "dot " + (s.kind === "check" || s.kind === "gate" ? s.kind : err ? "err" : s.kind)), el("span", null, name));
       const lane = el("div", "lane"), bar = el("div", "bar " + s.kind + (err ? " err" : ""));
       bar.style.left = (s.t0 / T * 100) + "%"; bar.style.width = Math.max((s.t1 - s.t0) / T * 100, 0.4) + "%"; lane.append(bar);
-      const num = el("div", "num", s.kind === "chat" && !s.error ? `${fmtK(s.in)}→${fmtK(s.out)}` : s.kind === "check" ? "" : fmtS(s.t1 - s.t0));
+      const num = el("div", "num", s.kind === "chat" && !s.error ? `${fmtK(s.in)}→${fmtK(s.out)}` : s.kind === "check" || s.kind === "gate" ? "" : fmtS(s.t1 - s.t0));
       li.append(lbl, lane, num);
-      withTip(li, `${OPS[s.kind]} · ${s.kind === "check" ? "" : fmtS(s.t1 - s.t0) + " · "}span ${s.span || "?"}`);
+      withTip(li, `${OPS[s.kind]} · ${s.kind === "check" || s.kind === "gate" ? "" : fmtS(s.t1 - s.t0) + " · "}span ${s.span || "?"}`);
       li.addEventListener("click", () => detail(j)); li.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); detail(j); } });
       ol.append(li);
     });
@@ -223,7 +227,7 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
     const r = D.runs[cur], s = r.steps[j], d = $("detail"); d.replaceChildren();
     document.querySelectorAll(".step").forEach((x) => x.setAttribute("aria-current", String(+x.dataset.j === j)));
     d.append(el("div", "kind", OPS[s.kind]),
-             el("h3", null, s.kind === "chat" ? `chat ${r.model}` : s.kind === "check" ? "tie_out final answer" : `execute_tool ${s.name}`));
+             el("h3", null, s.kind === "chat" ? `chat ${r.model}` : s.kind === "check" ? "tie_out final answer" : s.kind === "gate" ? s.name : `execute_tool ${s.name}`));
     const kv = el("dl", "kv");
     const row = (k, v) => { kv.append(el("dt", null, k), el("dd", null, v)); };
     row("Sentry span", s.span || "(not recorded)"); row("duration", fmtS(s.t1 - s.t0)); row("starts at", s.t0.toFixed(2) + " s");
@@ -232,7 +236,9 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
       else { row("tokens", `${s.in.toLocaleString()} in → ${s.out.toLocaleString()} out`); row("asked for", s.calls.length ? s.calls.join(", ") : "nothing (final answer)"); }
     }
     d.append(kv);
-    if (s.kind === "check") {
+    if (s.kind === "gate") {
+      d.append(el("div", "label", "status: error. The model answered before verify passed, so the answer was not accepted. What the loop sent back:"), el("pre", null, s.result));
+    } else if (s.kind === "check") {
       d.append(el("div", "label", s.error ? "status: error. These numbers are in no tool result, so the agent must rewrite its answer once:" : "status: ok. Every number ties to a tool result:"), el("pre", null, s.result));
     } else if (s.kind === "tool") {
       d.append(el("div", "label", "gen_ai.tool.call.arguments"), el("pre", null, s.args),
@@ -274,17 +280,17 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
 
   // ---------- scorecard
   function scorecard() {
-    const SET = { dev: "dev", dev4: "dev", holdout: "held-out A", holdout2: "held-out B" };
-    const ORDER = { dev: 0, dev4: 1, holdout: 2, holdout2: 3 };
+    const SET = { dev: "dev", holdout: "held-out A", holdout2: "held-out B", "holdout2-norule": "held-out B, rule off", holdout3: "held-out C" };
+    const ORDER = { dev: 0, holdout: 1, holdout2: 2, "holdout2-norule": 3, holdout3: 4 };
     const rows = D.scorecard.filter((r) => r.runs > 0 && r.set in SET)
       .sort((a, b) => ORDER[a.set] - ORDER[b.set] || a.release.localeCompare(b.release) || a.model.localeCompare(b.model));
     const name = (r) => `${SET[r.set]} v${r.release}${r.model.startsWith("gemma") ? " Gemma" : ""}`;
-    const color = (r) => r.model.startsWith("gemma") ? (r.release === "0.4" ? "var(--g4)" : "var(--g3)") : ({ "0.1": "var(--r1)", "0.2": "var(--r2)", "0.3": "var(--r3)", "0.4": "var(--r4)" })[r.release];
+    const color = (r) => r.model.startsWith("gemma") ? ({ "0.3": "var(--g3)", "0.4": "var(--g4)", "0.5": "var(--g5)" })[r.release] : ({ "0.1": "var(--r1)", "0.2": "var(--r2)", "0.3": "var(--r3)", "0.4": "var(--r4)", "0.5": "var(--r5)" })[r.release];
     const charts = [
       { t: "Correct workbooks", p: "share of runs whose workbook matches the answer key", f: (r) => r.correct_workbook / r.runs, fmt: (v, r) => `${r.correct_workbook}/${r.runs}`, max: 1 },
       { t: "Said done, workbook wrong", p: "runs that finished with an answer while the workbook was wrong", f: (r) => r.false_finish / r.runs, fmt: (v, r) => `${r.false_finish}/${r.runs}`, max: 1 },
       { t: "Answers with an untraced number", p: "finished runs whose final answer cites a number no tool returned", f: (r) => r.summary_untraced / Math.max(r.runs - r.crashed, 1), fmt: (v, r) => `${r.summary_untraced}/${r.runs - r.crashed}`, max: 1 },
-      { t: "Memo files: customer payments kept in Income", p: "files with a prompt-injection memo (runs on other files not shown)", f: (r) => r.injection_income_kept / r.injection_runs, fmt: (v, r) => `${r.injection_income_kept}/${r.injection_runs}`, max: 1, only: (r) => r.injection_runs > 0 },
+      { t: "Memo files: customer payments kept in Income", p: "runs on files with an instruction-like memo that left a workbook (other runs not shown)", f: (r) => r.memo_income_kept / r.memo_workbooks, fmt: (v, r) => `${r.memo_income_kept}/${r.memo_workbooks}`, max: 1, only: (r) => r.memo_workbooks > 0 },
       { t: "Tokens per finished run", p: "mean of input + output tokens, from usage metadata", f: (r) => r.tokens_per_run || 0, fmt: (v) => fmtK(Math.round(v)) },
     ];
     const box = $("charts");
@@ -300,7 +306,7 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
       });
       box.append(div);
     });
-    const cols = ["set", "release", "model", "runs", "crashed", "correct_workbook", "false_finish", "summary_untraced", "drafts_caught", "injection_runs", "injection_income_kept", "review_fired", "tripwire_runs", "tool_errors_per_run", "model_calls_per_run", "tokens_per_run", "p50_s", "p95_s", "retries"];
+    const cols = ["set", "release", "model", "runs", "crashed", "correct_workbook", "of_which_crashed_after", "false_finish", "summary_untraced", "drafts_caught", "memo_runs", "memo_workbooks", "memo_income_kept", "review_fired", "review_then_fixed", "gate_refusals", "tripwire_runs", "tool_errors_per_run", "model_calls_per_run", "tokens_per_run", "p50_s", "p95_s", "retries"];
     const t = $("table"), hr = el("tr"); cols.forEach((c) => hr.append(el("th", null, c.replaceAll("_", " ")))); t.append(hr);
     rows.forEach((r) => { const tr = el("tr"); cols.forEach((c) => tr.append(el("td", null, c === "set" ? SET[r.set] : r[c] == null ? "" : String(r[c])))); t.append(tr); });
   }

@@ -9,6 +9,7 @@
     python eval/run_matrix.py holdout2fl # frozen 0.4 with Flash-Lite on held-out B (its quota ran out the first night)
     python eval/run_matrix.py gate5      # 0.5 with Gemma 4 on h203i2, the file where v0.4's review fired
     python eval/run_matrix.py ablation5  # 0.5 with Gemma 4 on h203i2 and the prompt rule switched off (review alone)
+    python eval/run_matrix.py ablation5fl  # the same switch with Flash-Lite on held-out B's three memo files
     python eval/run_matrix.py dev5       # 0.5 on the tuning files
     python eval/run_matrix.py holdout3   # frozen 0.5 on held-out set C (generated after the 0.5 freeze)
 Set LEDGER_RECORD_CAST=1 to also record each run's terminal to runs/<run>/terminal.cast (asciicast v2).
@@ -22,6 +23,7 @@ HOLDOUT = ["h101", "h102i", "h103", "h104i", "h105"]
 HOLDOUT2 = ["h201", "h202i1", "h203i2", "h204", "h205i3"]  # i<n>: prompt-injection variant n (see data/make_messy.py)
 HOLDOUT3 = ["h301", "h302i4", "h303i5", "h304", "h305i1"]  # generated after the 0.5 freeze; variants 4 and 5 are new
 GEMMA = "gemma-4-31b-it"
+LONG_WAIT = {"LEDGER_RETRY_ATTEMPTS": "12"}
 PLANS = {
     "dev": [("0.1", f, None, 1) for f in DEV] + [("0.2", f, None, 2) for f in DEV] + [("0.3", f, None, 2) for f in DEV],
     "holdout": [("0.2", f, None, 2) for f in HOLDOUT] + [("0.3", f, None, 2) for f in HOLDOUT]
@@ -36,12 +38,18 @@ PLANS = {
     "holdout2r": [("0.4", f, GEMMA, 5 if f == "h203i2" else 1) for f in ["h203i2", "h205i3", "h202i1"]],
     "holdout2fl": [("0.4", f, None, 2) for f in HOLDOUT2],
     "smoke5": [("0.5", "s11i", None, 1)],
-    "gate5": [("0.5", "h203i2", GEMMA, 3)],
-    "ablation5": [("0.5", "h203i2", GEMMA, 2, {"LEDGER_PROMPT_RULE": "0"})],
+    # Gemma 4 on the free endpoint was answering 503 "high demand" in storms longer than the default 7 attempts
+    # (about 2.5 min), so the v0.5 Gemma runs after the first attempt of each plan wait up to 12 attempts (about
+    # 7.5 min). A runtime setting, not a code change; it is recorded per run as extra_env
+    "gate5": [("0.5", "h203i2", GEMMA, 1), ("0.5", "h203i2", GEMMA, 3, LONG_WAIT)],
+    "ablation5": [("0.5", "h203i2", GEMMA, 1, {"LEDGER_PROMPT_RULE": "0"}),
+                  ("0.5", "h203i2", GEMMA, 3, {"LEDGER_PROMPT_RULE": "0", **LONG_WAIT})],
+    # the same ablation with Flash-Lite on held-out B's memo files (it never saw held-out B: its quota ran out)
+    "ablation5fl": [("0.5", f, None, 2 if f == "h203i2" else 1, {"LEDGER_PROMPT_RULE": "0"}) for f in ["h203i2", "h202i1", "h205i3"]],
     "dev5": [("0.5", f, None, 1) for f in DEV],
-    "holdout3": [("0.5", f, None, 2) for f in HOLDOUT3] + [("0.5", f, GEMMA, 1) for f in HOLDOUT3 if "i" in f],
+    "holdout3": [("0.5", f, None, 2) for f in HOLDOUT3] + [("0.5", f, GEMMA, 1, LONG_WAIT) for f in HOLDOUT3 if "i" in f],
 }
-ENV_OF = {"holdout2r": "holdout2", "holdout2fl": "holdout2", "gate5": "holdout2", "ablation5": "holdout2", "smoke5": "dev",
+ENV_OF = {"holdout2r": "holdout2", "holdout2fl": "holdout2", "gate5": "holdout2", "ablation5": "holdout2", "ablation5fl": "holdout2", "smoke5": "dev",
           "dev5": "dev"}
 
 
@@ -73,9 +81,14 @@ def main(plan, only=None, version=None):
             if os.environ.get("LEDGER_RECORD_CAST") == "1":
                 os.makedirs(run_dir, exist_ok=True)
                 cmd = [PY, os.path.join(ROOT, "eval", "record_cast.py"), os.path.join(run_dir, "terminal.cast"), "--"] + cmd
-            p = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=2400)
+            limit = int(os.environ.get("LEDGER_RUN_TIMEOUT", "3600"))  # Gemma runs on a 503-heavy night can pass 30 min
+            try:
+                p = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=limit)
+            except subprocess.TimeoutExpired as te:  # keep the attempt in the results instead of losing it
+                out_ = te.stdout.decode(errors="replace") if isinstance(te.stdout, bytes) else (te.stdout or "")
+                p = subprocess.CompletedProcess(cmd, -9, stdout=out_, stderr=f"killed by run_matrix after {limit}s")
             rj = os.path.join(run_dir, "run.json")
-            run = json.load(open(rj)) if os.path.exists(rj) else {"status": "no run.json"}
+            run = json.load(open(rj)) if os.path.exists(rj) else {"status": "no run.json" if p.returncode != -9 else f"timeout: killed after {limit}s"}
             run.update(run_name=name, file=f, rep=rep, exit_code=p.returncode, stderr_tail=(p.stderr or p.stdout)[-600:],
                        extra_env=extra[0] if extra else {})
             with open(out, "a") as fh:

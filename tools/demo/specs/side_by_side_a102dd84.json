@@ -1,0 +1,70 @@
+{
+ "title": "Audit trail cell -> the Sentry span it links to (live run a102dd84, Gemma 4, held-out file h203i2)",
+ "left_label": "input_clean.xlsx, sheet \"Audit trail\", in LibreOffice: row 17, cell I17 (flagged_by_review)",
+ "right_label": "That link opened in Sentry: span 80ff52f52dc34614",
+ "left": {
+  "path": "stills/audit-I17-flagged.png",
+  "crop": [
+   0,
+   82,
+   1225,
+   650
+  ],
+  "boxes": [
+   [
+    758,
+    84,
+    886,
+    100,
+    "1",
+    "below"
+   ],
+   [
+    31,
+    449,
+    1077,
+    467,
+    ""
+   ]
+  ]
+ },
+ "right": {
+  "path": "raw/t02-review1-failed-attrs.jpg",
+  "crop": [
+   992,
+   262,
+   1450,
+   785
+  ],
+  "boxes": [
+   [
+    1007,
+    305,
+    1152,
+    324,
+    "1",
+    "right"
+   ],
+   [
+    1065,
+    706,
+    1262,
+    726,
+    "2",
+    "right"
+   ]
+  ]
+ },
+ "arrow": [
+  [
+   886,
+   92
+  ],
+  [
+   1003,
+   314
+  ]
+ ],
+ "caption": "Row 17 (STRIPE PAYOUT) is Income in the published workbook. Its revisions cell keeps the history (Other @ span 818343c8 -> Income @ span 9bdfbf13), and its flagged_by_review cell (1) opens the ledger.review span that sent the first draft back: $23,974 of deposits booked outside Income (2).",
+ "height": 600
+}

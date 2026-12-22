@@ -1,0 +1,23 @@
+Runs that are NOT lines in eval/results/*.jsonl, so nothing is hidden by leaving them out.
+
+2026-12-22 ~03:52Z  ablation5-v0.5-h203i2-gemma-norule-r1, first attempt: stopped by me about 2 s after it started,
+                    when I replaced the batch script with one that waits for the Gemma endpoint to answer a 1-token
+                    probe first (it was answering 503 "high demand"). No model call had succeeded; the run's folder
+                    was then reused by the recorded attempt (trace 1e2db304..., a crash on seven 503s).
+Probes              1-token "Reply with: ok" calls to gemma-4-31b-it made before starting each Gemma run
+                    (/tmp/gemma_smart.sh). Plain API calls: no agent, no Sentry trace.
+2026-12-22 ~03:30Z  trace 91b96cab11d64a2183ead4bbcbebf925 (environment scrub-test, release scrub-test@1): not an agent
+                    run. One span with test attributes, sent to find out why ledger.tokens.* never reached Sentry
+                    (numeric attributes whose key contains token/secret/auth/password are dropped; string ones are
+                    shown as [Filtered]).
+Re-used run names   holdout2-v0.4-h201-gemma-r1 (26dfb92d, c0f42c94), holdout2-v0.3-h202i1-gemma-r1 (15b25d9d,
+                    014f2f6c), holdout2-v0.3-h203i2-gemma-r1 (4ebf6929, bfb9bb27): both attempts of each are lines in
+                    the results; runs/<name>/ holds the later one (report.py matches folders to runs by trace id).
+
+gate5-v0.5-h203i2-gemma-r3 (trace 4d7e3b9b312449129c086930a7ac4407), 2026-12-22 04:27-05:08 UTC: eval/run_matrix.py
+then stopped every run after 2400 s. This run passed that limit inside a 503 storm (step 12, rewriting its summary after
+a tie-out failure), so run_matrix killed the terminal recorder and raised TimeoutExpired before writing the result line.
+The agent's next print then failed (OSError [Errno 5], its terminal was gone) and the harness wrote run.json as a crash.
+Its workbook had already passed verify and been published at step 10 (the review blocked the first draft at step 7).
+The result line in gate5.jsonl was added by hand from runs/gate5-v0.5-h203i2-gemma-r3/run.json. run_matrix now records
+a timeout as a result line instead of raising, and the limit is LEDGER_RUN_TIMEOUT (default 3600 s).

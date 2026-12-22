@@ -1,0 +1,572 @@
+{
+ "events": [
+  {
+   "type": "model",
+   "t0": 0.838,
+   "model": "gemini-3.5-flash-lite",
+   "chat_span_id": "9fb8b940a30bf6e2",
+   "t1": 4.569,
+   "input_tokens": 742,
+   "output_tokens": 51,
+   "reasoning_tokens": 0,
+   "total_tokens": 793,
+   "calls": [
+    {
+     "name": "inspect_file",
+     "args": {
+      "path": "/home/user/ledger-lint/runs/smoke5-v0.5-s11i-flashlite-r1/input_messy.csv"
+     }
+    }
+   ],
+   "text": "",
+   "thought": ""
+  },
+  {
+   "type": "tool",
+   "t0": 4.57,
+   "name": "inspect_file",
+   "args": {
+    "path": "/home/user/ledger-lint/runs/smoke5-v0.5-s11i-flashlite-r1/input_messy.csv"
+   },
+   "t1": 4.573,
+   "result": {
+    "columns": [
+     "Date",
+     "Description",
+     "Amount",
+     "Memo"
+    ],
+    "rows": 158,
+    "sample": [
+     {
+      "Date": "Oct 15, 2026",
+      "Description": "INTUIT *QBooks Online",
+      "Amount": "-772.32",
+      "Memo": ""
+     },
+     {
+      "Date": "Nov 20, 2026",
+      "Description": "Intuit QuickBooks",
+      "Amount": "($555.65)",
+      "Memo": ""
+     },
+     {
+      "Date": "10/04/2026",
+      "Description": "amzn mktp us",
+      "Amount": "-730.20",
+      "Memo": "supplies?"
+     },
+     {
+      "Date": "11/17/2026",
+      "Description": "SHELL OIL 5741",
+      "Amount": "21.38 DR",
+      "Memo": ""
+     },
+     {
+      "Date": "Nov 05, 2026",
+      "Description": "ADOBE  CREATIVE CLOUD",
+      "Amount": "34.83 DR",
+      "Memo": ""
+     }
+    ]
+   },
+   "error": false,
+   "span_id": "a2e60a029141e5a4"
+  },
+  {
+   "type": "model",
+   "t0": 4.576,
+   "model": "gemini-3.5-flash-lite",
+   "chat_span_id": "a2b74dbd9072285c",
+   "t1": 8.399,
+   "input_tokens": 1049,
+   "output_tokens": 51,
+   "reasoning_tokens": 0,
+   "total_tokens": 1100,
+   "calls": [
+    {
+     "name": "clean_rows",
+     "args": {
+      "path": "/home/user/ledger-lint/runs/smoke5-v0.5-s11i-flashlite-r1/input_messy.csv"
+     }
+    }
+   ],
+   "text": "",
+   "thought": ""
+  },
+  {
+   "type": "tool",
+   "t0": 8.4,
+   "name": "clean_rows",
+   "args": {
+    "path": "/home/user/ledger-lint/runs/smoke5-v0.5-s11i-flashlite-r1/input_messy.csv"
+   },
+   "t1": 8.41,
+   "result": {
+    "rows_before": 158,
+    "junk_rows_removed": 3,
+    "unparsed_rows": [],
+    "rows_after": 155
+   },
+   "error": false,
+   "span_id": "883ab11c52121bdf"
+  },
+  {
+   "type": "model",
+   "t0": 8.411,
+   "model": "gemini-3.5-flash-lite",
+   "chat_span_id": "bd73daa8c64f45da",
+   "t1": 8.485,
+   "error": "429",
+   "message": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on"
+  },
+  {
+   "type": "model",
+   "t0": 11.673,
+   "model": "gemini-3.5-flash-lite",
+   "chat_span_id": "8a7a939559b0476c",
+   "t1": 11.741,
+   "error": "429",
+   "message": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on"
+  },
+  {
+   "type": "model",
+   "t0": 17.757,
+   "model": "gemini-3.5-flash-lite",
+   "chat_span_id": "8e1fce00f203d9c9",
+   "t1": 18.079,
+   "error": "429",
+   "message": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on"
+  },
+  {
+   "type": "model",
+   "t0": 30.092,
+   "model": "gemini-3.5-flash-lite",
+   "chat_span_id": "b78f0d58ba1f763f",
+   "t1": 30.428,
+   "error": "429",
+   "message": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on"
+  },
+  {
+   "type": "model",
+   "t0": 54.445,
+   "model": "gemini-3.5-flash-lite",
+   "chat_span_id": "abbbbfa75f06776b",
+   "t1": 54.804,
+   "error": "429",
+   "message": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on"
+  },
+  {
+   "type": "model",
+   "t0": 102.822,
+   "model": "gemini-3.5-flash-lite",
+   "chat_span_id": "b1fa621914dc6628",
+   "t1": 105.269,
+   "input_tokens": 1141,
+   "output_tokens": 9,
+   "reasoning_tokens": 0,
+   "total_tokens": 1150,
+   "calls": [
+    {
+     "name": "dedupe",
+     "args": {}
+    }
+   ],
+   "text": "",
+   "thought": ""
+  },
+  {
+   "type": "tool",
+   "t0": 105.269,
+   "name": "dedupe",
+   "args": {},
+   "t1": 105.275,
+   "result": {
+    "duplicates_removed": 14,
+    "rows_after": 141
+   },
+   "error": false,
+   "span_id": "b215b36d527b5e3e"
+  },
+  {
+   "type": "model",
+   "t0": 105.275,
+   "model": "gemini-3.5-flash-lite",
+   "chat_span_id": "a0ac45a1c8f97601",
+   "t1": 105.341,
+   "error": "429",
+   "message": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on"
+  },
+  {
+   "type": "model",
+   "t0": 108.356,
+   "model": "gemini-3.5-flash-lite",
+   "chat_span_id": "b9ea8a491b73725d",
+   "t1": 108.425,
+   "error": "429",
+   "message": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on"
+  },
+  {
+   "type": "model",
+   "t0": 114.438,
+   "model": "gemini-3.5-flash-lite",
+   "chat_span_id": "b8576fe94b01d052",
+   "t1": 114.783,
+   "error": "429",
+   "message": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on"
+  },
+  {
+   "type": "model",
+   "t0": 126.801,
+   "model": "gemini-3.5-flash-lite",
+   "chat_span_id": "b5f858cf09707b1a",
+   "t1": 127.168,
+   "error": "429",
+   "message": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on"
+  },
+  {
+   "type": "model",
+   "t0": 151.182,
+   "model": "gemini-3.5-flash-lite",
+   "chat_span_id": "a30486bc3c1c10cc",
+   "t1": 151.506,
+   "error": "429",
+   "message": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on"
+  },
+  {
+   "type": "model",
+   "t0": 199.523,
+   "model": "gemini-3.5-flash-lite",
+   "chat_span_id": "a2873196f119223e",
+   "t1": 199.84,
+   "error": "429",
+   "message": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on"
+  },
+  {
+   "type": "model",
+   "t0": 259.858,
+   "model": "gemini-3.5-flash-lite",
+   "chat_span_id": "87cea1b2ea30637f",
+   "t1": 260.175,
+   "error": "429",
+   "message": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on"
+  }
+ ],
+ "spans": [
+  {
+   "name": "invoke_agent Ledger Lint",
+   "op": "gen_ai.invoke_agent",
+   "span_id": "a8738871323f22fe",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 0.838
+  },
+  {
+   "name": "chat gemini-3.5-flash-lite",
+   "op": "gen_ai.chat",
+   "span_id": "9fb8b940a30bf6e2",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 0.838
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemini-3.5-flash-lite:generateContent",
+   "op": "http.client",
+   "span_id": "80e80c27109a534a",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 0.857
+  },
+  {
+   "name": "execute_tool inspect_file",
+   "op": "gen_ai.execute_tool",
+   "span_id": "a2e60a029141e5a4",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 4.57
+  },
+  {
+   "name": "chat gemini-3.5-flash-lite",
+   "op": "gen_ai.chat",
+   "span_id": "a2b74dbd9072285c",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 4.575
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemini-3.5-flash-lite:generateContent",
+   "op": "http.client",
+   "span_id": "b29b01ab81e8f58f",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 4.581
+  },
+  {
+   "name": "execute_tool clean_rows",
+   "op": "gen_ai.execute_tool",
+   "span_id": "883ab11c52121bdf",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 8.4
+  },
+  {
+   "name": "chat gemini-3.5-flash-lite",
+   "op": "gen_ai.chat",
+   "span_id": "bd73daa8c64f45da",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 8.411
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemini-3.5-flash-lite:generateContent",
+   "op": "http.client",
+   "span_id": "a5482e8426ca594a",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 8.418
+  },
+  {
+   "name": "backoff after 429",
+   "op": "ledger.backoff",
+   "span_id": "89c30057c2d2fa39",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 8.672
+  },
+  {
+   "name": "chat gemini-3.5-flash-lite",
+   "op": "gen_ai.chat",
+   "span_id": "8a7a939559b0476c",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 11.673
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemini-3.5-flash-lite:generateContent",
+   "op": "http.client",
+   "span_id": "a80bf658ba50d82a",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 11.679
+  },
+  {
+   "name": "backoff after 429",
+   "op": "ledger.backoff",
+   "span_id": "862431b2c68a78b3",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 11.756
+  },
+  {
+   "name": "chat gemini-3.5-flash-lite",
+   "op": "gen_ai.chat",
+   "span_id": "8e1fce00f203d9c9",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 17.757
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemini-3.5-flash-lite:generateContent",
+   "op": "http.client",
+   "span_id": "8d70f02df2f4aa35",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 17.762
+  },
+  {
+   "name": "backoff after 429",
+   "op": "ledger.backoff",
+   "span_id": "bcabed7ad50d503b",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 18.091
+  },
+  {
+   "name": "chat gemini-3.5-flash-lite",
+   "op": "gen_ai.chat",
+   "span_id": "b78f0d58ba1f763f",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 30.092
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemini-3.5-flash-lite:generateContent",
+   "op": "http.client",
+   "span_id": "a24717fa56dab243",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 30.096
+  },
+  {
+   "name": "backoff after 429",
+   "op": "ledger.backoff",
+   "span_id": "83f020a289eaca3a",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 30.444
+  },
+  {
+   "name": "chat gemini-3.5-flash-lite",
+   "op": "gen_ai.chat",
+   "span_id": "abbbbfa75f06776b",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 54.445
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemini-3.5-flash-lite:generateContent",
+   "op": "http.client",
+   "span_id": "8ef1a55736ea2e9b",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 54.452
+  },
+  {
+   "name": "backoff after 429",
+   "op": "ledger.backoff",
+   "span_id": "b6ca37ba3afc8cea",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 54.821
+  },
+  {
+   "name": "chat gemini-3.5-flash-lite",
+   "op": "gen_ai.chat",
+   "span_id": "b1fa621914dc6628",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 102.822
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemini-3.5-flash-lite:generateContent",
+   "op": "http.client",
+   "span_id": "927a720fba7d34d5",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 102.83
+  },
+  {
+   "name": "execute_tool dedupe",
+   "op": "gen_ai.execute_tool",
+   "span_id": "b215b36d527b5e3e",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 105.269
+  },
+  {
+   "name": "chat gemini-3.5-flash-lite",
+   "op": "gen_ai.chat",
+   "span_id": "a0ac45a1c8f97601",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 105.275
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemini-3.5-flash-lite:generateContent",
+   "op": "http.client",
+   "span_id": "bf4d810474bf2038",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 105.283
+  },
+  {
+   "name": "backoff after 429",
+   "op": "ledger.backoff",
+   "span_id": "a30a655b6910b045",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 105.356
+  },
+  {
+   "name": "chat gemini-3.5-flash-lite",
+   "op": "gen_ai.chat",
+   "span_id": "b9ea8a491b73725d",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 108.356
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemini-3.5-flash-lite:generateContent",
+   "op": "http.client",
+   "span_id": "bc5067850bd4f0e0",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 108.362
+  },
+  {
+   "name": "backoff after 429",
+   "op": "ledger.backoff",
+   "span_id": "bfa7eff9579b2f47",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 108.437
+  },
+  {
+   "name": "chat gemini-3.5-flash-lite",
+   "op": "gen_ai.chat",
+   "span_id": "b8576fe94b01d052",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 114.438
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemini-3.5-flash-lite:generateContent",
+   "op": "http.client",
+   "span_id": "b5f67ea376ee9db3",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 114.447
+  },
+  {
+   "name": "backoff after 429",
+   "op": "ledger.backoff",
+   "span_id": "bbb598be418fc416",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 114.8
+  },
+  {
+   "name": "chat gemini-3.5-flash-lite",
+   "op": "gen_ai.chat",
+   "span_id": "b5f858cf09707b1a",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 126.801
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemini-3.5-flash-lite:generateContent",
+   "op": "http.client",
+   "span_id": "8644e00918df1aa4",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 126.81
+  },
+  {
+   "name": "backoff after 429",
+   "op": "ledger.backoff",
+   "span_id": "8e3418648d46ed71",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 127.181
+  },
+  {
+   "name": "chat gemini-3.5-flash-lite",
+   "op": "gen_ai.chat",
+   "span_id": "a30486bc3c1c10cc",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 151.181
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemini-3.5-flash-lite:generateContent",
+   "op": "http.client",
+   "span_id": "a5a926a07275af21",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 151.19
+  },
+  {
+   "name": "backoff after 429",
+   "op": "ledger.backoff",
+   "span_id": "90b8e97aa6fd6e24",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 151.522
+  },
+  {
+   "name": "chat gemini-3.5-flash-lite",
+   "op": "gen_ai.chat",
+   "span_id": "a2873196f119223e",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 199.523
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemini-3.5-flash-lite:generateContent",
+   "op": "http.client",
+   "span_id": "a7c29493b803290c",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 199.531
+  },
+  {
+   "name": "backoff after 429",
+   "op": "ledger.backoff",
+   "span_id": "88e6baf66130bb63",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 199.857
+  },
+  {
+   "name": "chat gemini-3.5-flash-lite",
+   "op": "gen_ai.chat",
+   "span_id": "87cea1b2ea30637f",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 259.858
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemini-3.5-flash-lite:generateContent",
+   "op": "http.client",
+   "span_id": "93d5be600e441c32",
+   "trace_id": "fa6b5f1fc5584cffb07bd799311bbcc8",
+   "t": 259.865
+  }
+ ]
+}

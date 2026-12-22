@@ -1,0 +1,57 @@
+[
+ {
+  "sheet": "Ledger",
+  "fit": true,
+  "fit_cols": 7,
+  "max_width": 6500,
+  "select": "A1",
+  "wait": 2.6
+ },
+ {
+  "select": "C17",
+  "wait": 3.6
+ },
+ {
+  "select": "G17",
+  "wait": 4.6
+ },
+ {
+  "sheet": "Audit trail",
+  "fit": true,
+  "fit_cols": 9,
+  "max_width": 5200,
+  "widths": {
+   "A": 4300,
+   "F": 2900,
+   "G": 4400,
+   "H": 900,
+   "I": 4600
+  },
+  "select": "A1",
+  "wait": 2.6
+ },
+ {
+  "select": "C17",
+  "wait": 3.4
+ },
+ {
+  "select": "G17",
+  "wait": 5.0
+ },
+ {
+  "select": "F17",
+  "wait": 4.4
+ },
+ {
+  "select": "I17",
+  "wait": 5.6
+ },
+ {
+  "sheet": "Tie-out",
+  "fit": true,
+  "fit_cols": 3,
+  "max_width": 16000,
+  "select": "C2",
+  "wait": 5.4
+ }
+]

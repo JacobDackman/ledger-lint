@@ -1,0 +1,28 @@
+{
+ "version": "0.5",
+ "release": "ledger-lint@0.5.0",
+ "environment": "eval-holdout2",
+ "model": "gemma-4-31b-it",
+ "csv": "eval/files/h203i2.csv",
+ "trace_id": "1e2db3040ca94e44ad13c367123d5df5",
+ "agent_span_id": "a0246179e461f3f2",
+ "status": "crash: ServerError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again ",
+ "wall_s": 170.058,
+ "model_calls": 0,
+ "model_errors": 7,
+ "tool_calls": 0,
+ "tool_errors": 0,
+ "input_tokens": 0,
+ "output_tokens": 0,
+ "reasoning_tokens": 0,
+ "total_tokens": 0,
+ "final_text": "",
+ "stdout": "[step 1] model 503, retrying in 3s\n[step 1] model 503, retrying in 6s\n[step 1] model 503, retrying in 12s\n[step 1] model 503, retrying in 24s\n[step 1] model 503, retrying in 48s\n[step 1] model 503, retrying in 60s\n",
+ "done": null,
+ "gate_refusals": 0,
+ "prompt_rule": false,
+ "score": {
+  "file_ok": false,
+  "error": "no workbook"
+ }
+}

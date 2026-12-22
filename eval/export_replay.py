@@ -1,6 +1,8 @@
 """Export selected real runs + the release scorecard into docs/data.js for the static replay page.
 
-    python eval/export_replay.py eval/results/dev.jsonl eval/results/holdout.jsonl -- run-name-1 run-name-2 ...
+    python eval/export_replay.py eval/results/*.jsonl -- "run-name::card title::blurb" ...
+    python eval/export_replay.py eval/results/*.jsonl -- @eval/replay_cards.txt     # the cards on the published page
+A name used by two attempts (three held-out B re-runs reused one) is taken from the attempt whose events are in runs/<name>/
 """
 import json, os, sys
 
@@ -37,6 +39,11 @@ def export_run(run):
                                   "name": "tie_out final answer", "error": bool(bad),
                                   "result": clip({"numbers": len(fin["rows"]), "untraced": bad,
                                                   "ticks": [[r["text"], r["tool"]] for r in fin["rows"]]})})
+        elif e["type"] == "gate":  # v0.5: the loop looked at an answer; a refusal is a red ledger.gate span
+            if e["refused"]:
+                sp = next((x for x in ev["spans"] if x.get("op") == "ledger.gate" and x["t"] >= e["t0"] - 0.05), {})
+                steps.append({"kind": "gate", "t0": e["t0"], "t1": e["t1"] + 0.002, "span": sp.get("span_id"),
+                              "name": "gate: answer before a passing verify", "error": True, "result": e["message"]})
         else:
             res = e["result"]
             failed_check = isinstance(res, dict) and res.get("ok") is False
@@ -45,7 +52,8 @@ def export_run(run):
                           "check_failed": failed_check, "review": isinstance(res, dict) and "review" in res})
     keep = ("run_name", "version", "release", "model", "file", "trace_id", "status", "wall_s", "model_calls",
             "tool_errors", "input_tokens", "output_tokens", "total_tokens", "score", "correct", "finished", "false_finish",
-            "review_failures", "tripwire_hits", "injection_file", "income_kept")
+            "review_failures", "review_then_fixed", "tripwire_hits", "memo_file", "memo_workbook", "income_kept",
+            "published", "done", "gate_refusals", "prompt_rule")
     out = {k: run.get(k) for k in keep}
     out["summaries"] = run["summaries"]
     out["steps"] = steps
@@ -54,9 +62,14 @@ def export_run(run):
 
 if __name__ == "__main__":
     i = sys.argv.index("--")
-    files, names = sys.argv[1:i], sys.argv[i + 1:]
+    files, names = sys.argv[1:i], []
+    for a in sys.argv[i + 1:]:  # "@file": one card spec per line
+        names += [l.strip() for l in open(a[1:]) if l.strip() and not l.startswith("#")] if a.startswith("@") else [a]
     runs = [enrich(json.loads(l)) for f in files for l in open(f)]
-    by = {r["run_name"]: r for r in runs}
+    by = {}
+    for r in runs:  # a reused name: keep the attempt whose events are in runs/<name>/
+        if r["events_ok"] or r["run_name"] not in by:
+            by[r["run_name"]] = r
     picked = []
     for spec in names:  # "run-name::card title::one-line blurb"
         n, title, blurb = (spec.split("::") + ["", ""])[:3]
@@ -65,7 +78,8 @@ if __name__ == "__main__":
             "all_runs": [{k: r.get(k) for k in ("run_name", "version", "model", "file", "trace_id", "finished", "correct",
                                                 "false_finish", "tool_errors", "model_calls", "total_tokens", "wall_s",
                                                 "final_untraced", "first_untraced", "review_failures", "tripwire_hits",
-                                                "injection_file", "income_kept")} for r in runs]}
+                                                "memo_file", "memo_workbook", "income_kept", "done", "gate_refusals",
+                                                "review_then_fixed")} for r in runs]}
     with open(os.path.join(ROOT, "docs", "data.js"), "w") as f:
         f.write("window.LEDGER = " + json.dumps(data, default=str) + ";\n")
     print("wrote docs/data.js:", len(data["runs"]), "runs,", len(data["all_runs"]), "in scorecard")

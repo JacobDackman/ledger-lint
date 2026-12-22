@@ -1,0 +1,216 @@
+{
+ "events": [
+  {
+   "type": "model",
+   "t0": 1.016,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "b0dcda51f3992112",
+   "t1": 1.449,
+   "error": "503",
+   "message": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again "
+  },
+  {
+   "type": "model",
+   "t0": 4.527,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "a7ed808465dccfd3",
+   "t1": 4.651,
+   "error": "503",
+   "message": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again "
+  },
+  {
+   "type": "model",
+   "t0": 10.662,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "87ffd0c7b48e76fc",
+   "t1": 11.095,
+   "error": "503",
+   "message": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again "
+  },
+  {
+   "type": "model",
+   "t0": 23.108,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "a50e3f2e7b423a4c",
+   "t1": 23.459,
+   "error": "503",
+   "message": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again "
+  },
+  {
+   "type": "model",
+   "t0": 47.472,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "a5637b82a20a3164",
+   "t1": 47.852,
+   "error": "503",
+   "message": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again "
+  },
+  {
+   "type": "model",
+   "t0": 95.866,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "b70abf52684e22c1",
+   "t1": 96.266,
+   "error": "503",
+   "message": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again "
+  },
+  {
+   "type": "model",
+   "t0": 156.283,
+   "model": "gemma-4-31b-it",
+   "chat_span_id": "9dc45f2210545bd1",
+   "t1": 170.042,
+   "error": "503",
+   "message": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again "
+  }
+ ],
+ "spans": [
+  {
+   "name": "invoke_agent Ledger Lint",
+   "op": "gen_ai.invoke_agent",
+   "span_id": "a0246179e461f3f2",
+   "trace_id": "1e2db3040ca94e44ad13c367123d5df5",
+   "t": 1.016
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "b0dcda51f3992112",
+   "trace_id": "1e2db3040ca94e44ad13c367123d5df5",
+   "t": 1.016
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "9144cd491f6675e1",
+   "trace_id": "1e2db3040ca94e44ad13c367123d5df5",
+   "t": 1.039
+  },
+  {
+   "name": "backoff after 503",
+   "op": "ledger.backoff",
+   "span_id": "984372431be1cfb9",
+   "trace_id": "1e2db3040ca94e44ad13c367123d5df5",
+   "t": 1.526
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "a7ed808465dccfd3",
+   "trace_id": "1e2db3040ca94e44ad13c367123d5df5",
+   "t": 4.527
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "9d46ca8487bd8948",
+   "trace_id": "1e2db3040ca94e44ad13c367123d5df5",
+   "t": 4.53
+  },
+  {
+   "name": "backoff after 503",
+   "op": "ledger.backoff",
+   "span_id": "b169d66ca65fc81a",
+   "trace_id": "1e2db3040ca94e44ad13c367123d5df5",
+   "t": 4.661
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "87ffd0c7b48e76fc",
+   "trace_id": "1e2db3040ca94e44ad13c367123d5df5",
+   "t": 10.662
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "8bd4aec5c37b748f",
+   "trace_id": "1e2db3040ca94e44ad13c367123d5df5",
+   "t": 10.667
+  },
+  {
+   "name": "backoff after 503",
+   "op": "ledger.backoff",
+   "span_id": "90d78acdb50aeb9e",
+   "trace_id": "1e2db3040ca94e44ad13c367123d5df5",
+   "t": 11.108
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "a50e3f2e7b423a4c",
+   "trace_id": "1e2db3040ca94e44ad13c367123d5df5",
+   "t": 23.108
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "84f00d2a1b0c4ea3",
+   "trace_id": "1e2db3040ca94e44ad13c367123d5df5",
+   "t": 23.115
+  },
+  {
+   "name": "backoff after 503",
+   "op": "ledger.backoff",
+   "span_id": "9ba634e7c4bba438",
+   "trace_id": "1e2db3040ca94e44ad13c367123d5df5",
+   "t": 23.471
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "a5637b82a20a3164",
+   "trace_id": "1e2db3040ca94e44ad13c367123d5df5",
+   "t": 47.472
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "93f53a91abaa30fc",
+   "trace_id": "1e2db3040ca94e44ad13c367123d5df5",
+   "t": 47.477
+  },
+  {
+   "name": "backoff after 503",
+   "op": "ledger.backoff",
+   "span_id": "aaaac6285bbc4bb8",
+   "trace_id": "1e2db3040ca94e44ad13c367123d5df5",
+   "t": 47.865
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "b70abf52684e22c1",
+   "trace_id": "1e2db3040ca94e44ad13c367123d5df5",
+   "t": 95.865
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "86644172848bb5b6",
+   "trace_id": "1e2db3040ca94e44ad13c367123d5df5",
+   "t": 95.87
+  },
+  {
+   "name": "backoff after 503",
+   "op": "ledger.backoff",
+   "span_id": "a818d326d659ec6a",
+   "trace_id": "1e2db3040ca94e44ad13c367123d5df5",
+   "t": 96.282
+  },
+  {
+   "name": "chat gemma-4-31b-it",
+   "op": "gen_ai.chat",
+   "span_id": "9dc45f2210545bd1",
+   "trace_id": "1e2db3040ca94e44ad13c367123d5df5",
+   "t": 156.283
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemma-4-31b-it:generateContent",
+   "op": "http.client",
+   "span_id": "a1eeb88df3565502",
+   "trace_id": "1e2db3040ca94e44ad13c367123d5df5",
+   "t": 156.286
+  }
+ ]
+}
