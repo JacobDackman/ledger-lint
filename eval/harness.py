@@ -8,7 +8,8 @@ sentry_sdk.start_span and the module's run_tool to log timings, tokens, span ids
 import argparse, contextlib, importlib, io, json, os, shutil, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MODULES = {"0.1": "agent_v0_1", "0.2": "agent_v0_2", "0.3": "agent_v0_3", "0.4": "agent_v0_4", "0.5": "agent"}
+MODULES = {"0.1": "agent_v0_1", "0.2": "agent_v0_2", "0.3": "agent_v0_3", "0.4": "agent_v0_4", "0.5": "agent_v0_5",
+           "0.6": "agent"}
 
 
 class Tee(io.TextIOBase):
@@ -27,13 +28,16 @@ def main():
     ap.add_argument("--run-dir", required=True)
     a = ap.parse_args()
     os.makedirs(a.run_dir, exist_ok=True)
-    for stale in ("input_clean.xlsx", "input_clean.draft.xlsx", "run.json", "events.json"):  # a retried run must never be scored on an older attempt's file
+    for stale in ("input_clean.xlsx", "input_clean.draft.xlsx", "run.json", "events.json", "input_messy.exceptions.json"):  # a retried run must never be scored on an older attempt's file
         if os.path.exists(os.path.join(a.run_dir, stale)):
             os.remove(os.path.join(a.run_dir, stale))
     src = os.path.abspath(a.csv)
     dest = os.path.join(os.path.abspath(a.run_dir), "input_messy.csv")
     shutil.copy(src, dest)
     key = src.rsplit(".", 1)[0] + ".key.json"
+    owner = src.rsplit(".", 1)[0] + ".exceptions.json"  # v0.6: the owner's approved exceptions travel with the file
+    if os.path.exists(owner) and a.version >= "0.6":
+        shutil.copy(owner, os.path.join(os.path.abspath(a.run_dir), "input_messy.exceptions.json"))
 
     t0 = time.time()
     rel = lambda: round(time.time() - t0, 3)
@@ -124,6 +128,10 @@ def main():
             "final_text": models_ok[-1]["text"] if models_ok else "", "stdout": buf.getvalue()[-4000:],
             "done": done, "gate_refusals": sum(1 for e in events if e["type"] == "gate" and e["refused"]),
             "prompt_rule": getattr(mod, "PROMPT_RULE", None),
+            "tripwire_warning": getattr(mod, "TRIPWIRE_WARNING", None), "review_fix": getattr(mod, "REVIEW_FIX", None),
+            "experiment": getattr(mod, "EXPERIMENT", None) or None,
+            "exceptions_loaded": len(getattr(mod, "STATE", {}).get("exceptions") or []) if a.version >= "0.6" else None,
+            "exceptions_applied": len(getattr(mod, "STATE", {}).get("exceptions_applied") or []) if a.version >= "0.6" else None,
         }
         if os.path.exists(key):
             sys.path.insert(0, os.path.join(ROOT, "eval"))

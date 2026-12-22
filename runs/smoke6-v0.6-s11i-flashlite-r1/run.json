@@ -1,0 +1,33 @@
+{
+ "version": "0.6",
+ "release": "ledger-lint@0.6.0",
+ "environment": "eval-dev",
+ "model": "gemini-3.5-flash-lite",
+ "csv": "eval/files/s11i.csv",
+ "trace_id": "fa997ef1156b4c22a94e10738972d809",
+ "agent_span_id": "a10a3fb54ea7cb9e",
+ "status": "crash: ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on",
+ "wall_s": 225.678,
+ "model_calls": 5,
+ "model_errors": 16,
+ "tool_calls": 5,
+ "tool_errors": 0,
+ "input_tokens": 5646,
+ "output_tokens": 813,
+ "reasoning_tokens": 0,
+ "total_tokens": 6459,
+ "final_text": "",
+ "stdout": "[step 1] model 429, retrying in 3s\n[step 1] inspect_file({\"path\": \"/home/user/ledger-lint/runs/smoke6-v0.6-s11i-flashlite-r1/input_messy.csv\"})\n[step 2] model 429, retrying in 3s\n[step 2] clean_rows({\"path\": \"/home/user/ledger-lint/runs/smoke6-v0.6-s11i-flashlite-r1/input_messy.csv\"})\n[step 3] model 429, retrying in 3s\n[step 3] model 429, retrying in 6s\n[step 3] model 429, retrying in 12s\n[step 3] dedupe({})\n[step 4] model 429, retrying in 3s\n[step 4] list_vendors({})\n[step 5] model 503, retrying in 3s\n[step 5] model 429, retrying in 6s\n[step 5] model 429, retrying in 12s\n[step 5] set_vendor_map({\"mapping\": [{\"category\": \"Software & Subscriptions\", \"description\": \"ADOBE  CREATIVE CLOUD\", \"vendor\": \"Adobe\"}, {\"cate)\n[step 6] model 429, retrying in 3s\n[step 6] model 429, retrying in 6s\n[step 6] model 429, retrying in 12s\n[step 6] model 429, retrying in 24s\n[step 6] model 429, retrying in 48s\n[step 6] model 429, retrying in 60s\n",
+ "done": null,
+ "gate_refusals": 0,
+ "prompt_rule": true,
+ "tripwire_warning": true,
+ "review_fix": true,
+ "experiment": null,
+ "exceptions_loaded": 0,
+ "exceptions_applied": 0,
+ "score": {
+  "file_ok": false,
+  "error": "no workbook"
+ }
+}

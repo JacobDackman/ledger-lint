@@ -86,7 +86,7 @@ def enrich(run):
 
 SET_OF = {"holdout2r": "holdout2", "holdout2fl": "holdout2", "gate5": "holdout2", "ablation5": "holdout2-norule",
           "ablation5fl": "holdout2-norule",
-          "dev4": "dev", "dev5": "dev", "smoke5": "smoke"}
+          "dev4": "dev", "dev5": "dev", "smoke5": "smoke", "smoke6": "smoke", "exp6": "exp6"}
 
 
 def group_key(r):
@@ -144,4 +144,4 @@ if __name__ == "__main__":
               f"tools_err={r['tool_errors']} calls={r['model_calls']} tok={r['total_tokens']} wall={r['wall_s']:.0f}s "
               f"untraced={r['final_untraced']} first={r['first_untraced']} review={r['review_failures']} trip={r['tripwire_hits']}"
               + ("" if r["events_ok"] else " (events: folder holds a later attempt)")
-              + (f" gate={r.get('gate_refusals')} done={r.get('done')} fixed={int(r['review_then_fixed'])}" if r["version"] == "0.5" else ""))
+              + (f" gate={r.get('gate_refusals')} done={r.get('done')} fixed={int(r['review_then_fixed'])}" if r["version"] >= "0.5" else ""))

@@ -33,3 +33,10 @@ normally, so crashed runs add to Sentry's run count but not to the dashboard col
 2026-12-22 ~08:01Z  first start of the Flash-Lite queue (holdout3 flashlite, ablation5fl, dev5, holdout2fl): a quoting bug
                     in my shell loop passed every plan name to one run_matrix call, which matched no case and exited
                     without starting a run. Fixed and restarted at 08:03Z; all 29 Flash-Lite runs are in the results.
+
+2026-12-22 17:35Z  smoke6 (v0.6, Flash-Lite, s11i): crashed at step 6 on 429 RESOURCE_EXHAUSTED. The project's Flash-Lite
+                    free-tier daily cap (500 generate requests/day for gemini-3.5-flash-lite) was already used up by
+                    earlier runs; Google's reply said it resets in about 14h20m (08:00Z on Dec 23). Kept as a smoke
+                    result. Gemma 4 31B answered again (it had been unavailable), so v0.6's pre-freeze smoke run and
+                    the first live v0.6 runs use Gemma 4; Flash-Lite runs wait for the reset.
+2026-12-22 17:51Z  v0.6 frozen (frozen_v0.6.sha256, holdout4_generated.txt) after smoke6 with Gemma 4 passed (trace 6e35fa08).

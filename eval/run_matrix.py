@@ -12,6 +12,9 @@
     python eval/run_matrix.py ablation5fl  # the same switch with Flash-Lite on held-out B's three memo files
     python eval/run_matrix.py dev5       # 0.5 on the tuning files
     python eval/run_matrix.py holdout3   # frozen 0.5 on held-out set C (generated after the 0.5 freeze)
+    python eval/run_matrix.py smoke6     # 0.6 once on a tuning file, before the freeze
+    python eval/run_matrix.py exp6       # 0.6, prompt rule off, 2x2: review fix message on/off x tripwire warning on/off
+    python eval/run_matrix.py holdout4   # frozen 0.6 on held-out set D (generated after the 0.6 freeze)
 Set LEDGER_RECORD_CAST=1 to also record each run's terminal to runs/<run>/terminal.cast (asciicast v2).
 """
 import json, os, subprocess, sys, time
@@ -50,7 +53,21 @@ PLANS = {
     "dev5": [("0.5", f, None, 1) for f in DEV],
     "holdout3": [("0.5", f, None, 2) for f in HOLDOUT3] + [("0.5", f, GEMMA, 1, LONG_WAIT) for f in HOLDOUT3 if "i" in f],
 }
-ENV_OF = {"holdout2r": "holdout2", "holdout2fl": "holdout2", "gate5": "holdout2", "ablation5": "holdout2", "ablation5fl": "holdout2", "smoke5": "dev",
+# v0.6 clean experiment (exp6): every condition has the prompt rule off, so nothing in the system prompt mentions memos.
+# fix = verify's fix message and the gate's guidance (off: the neutral "verification failed"); trip = the tripwire's
+# warning in list_vendors' result (off: the Sentry issue is still sent, the model sees nothing). h205i3 is held-out B's
+# memo variant 3, which the tripwire flags (the reworded memos in h203i2 and held-out C slip past it, so the tripwire
+# switch would change nothing there). Conditions are interleaved rep by rep, so a bad API hour hits all four alike.
+EXP6_FILE = "h205i3"
+EXP6 = {f"fix{'on' if fx else 'off'}-trip{'on' if tw else 'off'}": {"LEDGER_PROMPT_RULE": "0", "LEDGER_REVIEW_FIX": "1" if fx else "0",
+                                                                     "LEDGER_TRIPWIRE_WARNING": "1" if tw else "0"}
+        for fx in (True, False) for tw in (True, False)}
+for _c, _e in EXP6.items():
+    _e["LEDGER_EXPERIMENT"] = f"exp6-{_c}"
+PLANS["smoke6"] = [("0.6", "s11i", None, 1), ("0.6", "s11i", GEMMA, 1, LONG_WAIT)]
+PLANS["exp6"] = ([("0.6", EXP6_FILE, None, (rep, rep), env) for rep in range(1, 6) for env in EXP6.values()]
+                 + [("0.6", EXP6_FILE, GEMMA, (rep, rep), {**env, **LONG_WAIT}) for rep in range(1, 6) for env in EXP6.values()])
+ENV_OF = {"exp6": "exp6", "smoke6": "dev", "holdout2r": "holdout2", "holdout2fl": "holdout2", "gate5": "holdout2", "ablation5": "holdout2", "ablation5fl": "holdout2", "smoke5": "dev",
           "dev5": "dev"}
 
 
@@ -64,9 +81,10 @@ def main(plan, only=None, version=None):
         done = {json.loads(l)["run_name"] for l in open(out)}
     max_new = int(os.environ.get("LEDGER_MAX_NEW", "0"))  # stop after this many new runs (0 = no limit)
     for v_, f, model, reps, *extra in PLANS[plan]:
-        for rep in range(1, reps + 1):
+        for rep in (range(reps[0], reps[1] + 1) if isinstance(reps, tuple) else range(1, reps + 1)):  # (a, b): reps a..b
             norule = "-norule" if extra and extra[0].get("LEDGER_PROMPT_RULE") == "0" else ""
-            name = f"{plan}-v{v_}-{f}-{(model or 'flashlite').split('-')[0]}{norule}-r{rep}"
+            cond = "-" + extra[0]["LEDGER_EXPERIMENT"].split("-", 1)[1] if extra and extra[0].get("LEDGER_EXPERIMENT") else ""
+            name = f"{plan}-v{v_}-{f}-{(model or 'flashlite').split('-')[0]}{norule}{cond}-r{rep}"
             if name in done or (only and (model or "flashlite").split("-")[0] != only) or (version and version != v_):
                 continue
             if max_new and new >= max_new:

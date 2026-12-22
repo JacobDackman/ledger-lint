@@ -1,4 +1,4 @@
-"""Offline tests for v0.5's verify gate: no model, no network, no Sentry DSN.
+"""Offline tests for the verify gate (added in v0.5, unchanged in v0.6): no model, no network, no Sentry DSN.
 
 A scripted stand-in for the Gemini client plays the model's turns, so each test drives the real agent loop
 (agent.main) and the real tools. One test replays the actual mapping Gemma 4 sent in held-out run
@@ -13,7 +13,7 @@ os.environ["SENTRY_DSN"] = ""  # Sentry SDK stays off; spans still get real ids
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "eval")]
 
-import agent  # noqa: E402  (v0.5)
+import agent  # noqa: E402  (v0.6; the gate is v0.5's)
 from google.genai import types  # noqa: E402
 from score import norm, score  # noqa: E402
 
