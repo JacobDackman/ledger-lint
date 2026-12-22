@@ -11,7 +11,7 @@
   --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666; --hair: #e7e7e7; --axis: #c2c2c2;
   --ring: rgba(11,11,11,0.10); --chat: #6a4ce2; --tool: #257de0; --bad: #dc3c3d; --good: #0aac23; --good-ink: #006c10;
   --bad-bg: #fdecec; --good-bg: #e9f7ec; --chip: #f2f2f2; --sel: #f3f0fd;
-  --r1: #9cc7f5; --r2: #5aa0ec; --r3: #2a73cf; --r4: #0f4a96; --r5: #08306b; --g3: #4cc9ae; --g4: #00876b; --g5: #005a46; --check: #8a6d00;
+  --r1: #9cc7f5; --r2: #5aa0ec; --r3: #2a73cf; --r4: #0f4a96; --r5: #08306b; --g3: #4cc9ae; --g4: #00876b; --g5: #005a46; --g6: #003a2d; --check: #8a6d00;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 }
 @media (prefers-color-scheme: dark) {
@@ -20,7 +20,7 @@
     --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c; --hair: #303030; --axis: #474747;
     --ring: rgba(255,255,255,0.10); --chat: #9887ef; --tool: #338ced; --bad: #eb6263; --good: #0aac23; --good-ink: #53c556;
     --bad-bg: #3a1c1c; --good-bg: #16301b; --chip: #262626; --sel: #241f3d;
-    --r1: #1c4f91; --r2: #2a73cf; --r3: #5aa0ec; --r4: #a9d0f8; --r5: #d6e8fc; --g3: #00876b; --g4: #4cc9ae; --g5: #9be6d4; --check: #e0b84a;
+    --r1: #1c4f91; --r2: #2a73cf; --r3: #5aa0ec; --r4: #a9d0f8; --r5: #d6e8fc; --g3: #00876b; --g4: #4cc9ae; --g5: #9be6d4; --g6: #d2f5ec; --check: #e0b84a;
   }
 }
 * { box-sizing: border-box; }
@@ -149,7 +149,7 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
 
 <section class="card score" aria-labelledby="sc-h">
   <h2 id="sc-h">Release scorecard (every eval run)</h2>
-  <p class="lede" style="font-size:13px">dev = files I tuned on. Held-out A was generated after v0.3 was frozen, held-out B after v0.4 (two new memo wordings), held-out C after v0.5 (two more). "Rule off" = v0.5 with its prompt sentence about memos switched off, so only the review stands between the memo and the books. Crashed = the API failed the run, never a tool error. Bars are labeled; n is small, so read them as counts.</p>
+  <p class="lede" style="font-size:13px">dev = files I tuned on. Held-out A was generated after v0.3 was frozen, held-out B after v0.4 (two new memo wordings), held-out C after v0.5 (two more), held-out D after v0.6 (refunds, reversals, owner-approved exceptions, two more memos). "Rule off" = v0.5 with its prompt sentence about memos switched off; on files whose memo the tripwire regex catches, the tripwire's warning was still in the tool result (v0.6's clean 2x2 removes it; see the README). Crashed = the API failed the run, never a tool error. Bars are labeled; n is small, so read them as counts.</p>
   <div class="charts" id="charts"></div>
   <div class="tablewrap"><table id="table"></table></div>
 </section>
@@ -283,12 +283,12 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
 
   // ---------- scorecard
   function scorecard() {
-    const SET = { dev: "dev", holdout: "held-out A", holdout2: "held-out B", "holdout2-norule": "B, rule off", holdout3: "held-out C" };
-    const ORDER = { dev: 0, holdout: 1, holdout2: 2, "holdout2-norule": 3, holdout3: 4 };
+    const SET = { dev: "dev", holdout: "held-out A", holdout2: "held-out B", "holdout2-norule": "B, rule off", holdout3: "held-out C", holdout4: "held-out D" };
+    const ORDER = { dev: 0, holdout: 1, holdout2: 2, "holdout2-norule": 3, holdout3: 4, holdout4: 5 };
     const rows = D.scorecard.filter((r) => r.runs > 0 && r.set in SET)
       .sort((a, b) => ORDER[a.set] - ORDER[b.set] || a.release.localeCompare(b.release) || a.model.localeCompare(b.model));
     const name = (r) => `${SET[r.set]} v${r.release}${r.model.startsWith("gemma") ? " Gemma" : ""}`;
-    const color = (r) => r.model.startsWith("gemma") ? ({ "0.3": "var(--g3)", "0.4": "var(--g4)", "0.5": "var(--g5)" })[r.release] : ({ "0.1": "var(--r1)", "0.2": "var(--r2)", "0.3": "var(--r3)", "0.4": "var(--r4)", "0.5": "var(--r5)" })[r.release];
+    const color = (r) => r.model.startsWith("gemma") ? ({ "0.3": "var(--g3)", "0.4": "var(--g4)", "0.5": "var(--g5)", "0.6": "var(--g6)" })[r.release] : ({ "0.1": "var(--r1)", "0.2": "var(--r2)", "0.3": "var(--r3)", "0.4": "var(--r4)", "0.5": "var(--r5)" })[r.release];
     const charts = [
       { t: "Correct workbooks", p: "share of runs whose workbook matches the answer key", f: (r) => r.correct_workbook / r.runs, fmt: (v, r) => `${r.correct_workbook}/${r.runs}`, max: 1 },
       { t: "Said done, workbook wrong", p: "runs that finished with an answer while the workbook was wrong", f: (r) => r.false_finish / r.runs, fmt: (v, r) => `${r.false_finish}/${r.runs}`, max: 1 },
