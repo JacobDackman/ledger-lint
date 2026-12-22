@@ -193,7 +193,7 @@ def main(shots, stills, dst, only=""):
                 ("The link opened in Sentry: span 80ff52f52dc34614, ledger.review (three crops)", span)],
                "STRIPE PAYOUT is Income in the published workbook. Its flagged_by_review link (1) opens the "
                "ledger.review span that sent the first draft back: $23,974 of deposits booked outside Income (2). "
-               "Its revisions cell (column G) keeps the history: Other @ span 818343c8 -> Income @ span 9bdfbf13.",
+               "Its revisions cell (column G, not shown) keeps the history: Other @ span 818343c8 -> Income @ span 9bdfbf13.",
                os.path.join(dst, "32-audit-trail-cell-opens-review-span.jpg"), width=760)
 
     if want("33"):
@@ -221,7 +221,7 @@ def main(shots, stills, dst, only=""):
         p2 = vjoin([crop(t2, (290, 286, 862, 602), 1.25, [(300, 292, 702, 562, "3", "right"),
                                                           (300, 578, 702, 598, "4", "right")]),
                     crop(t2, (290, 742, 862, 768), 1.25, [(300, 746, 702, 766, "5", "right")])], gap=8)
-        figure("Clean 2x2, both warnings off (v0.6, Gemma 4, prompt rule off, trace 040cca87)",
+        figure("The experiment, both warnings off (v0.6, Gemma 4, prompt rule off, trace 040cca87)",
                [("Agent Activity > Transcript: the first draft (rows between left out)", p1),
                 ("Next: verify's findings and only \"verification failed\" (rows left out)", p2)],
                "Gemma books the memo's own $2,371.23 payment as Other (1); verify blocks the draft (2). With no fix "

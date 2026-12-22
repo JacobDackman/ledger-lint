@@ -115,6 +115,7 @@ h2 { font-size: 15px; margin: 0 0 10px; text-transform: uppercase; letter-spacin
 .vsum .bad { background: var(--bad-bg); color: var(--bad); } .vsum .ok { background: var(--good-bg); color: var(--good-ink); } .vsum .neu { background: var(--chip); color: var(--ink); }
 pre mark { background: var(--warn-bg); color: inherit; box-shadow: 0 0 0 1px var(--warn) inset; border-radius: 3px; padding: 0 1px; }
 pre.full { max-height: none; }
+.reason { font-size: 13.5px; margin: -4px 0 10px; }
 .keyline { font-size: 13.5px; border-left: 3px solid var(--warn); background: var(--warn-bg); padding: 6px 10px; border-radius: 4px; margin: 0 0 10px; }
 .step.child .lbl { padding-left: 16px; }
 .selnote { display: block; font-size: 13px; margin: 0 0 8px; padding: 6px 10px; background: var(--sel); border-radius: 8px; }
@@ -482,12 +483,13 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
     if (narrow()) $("detailcard").scrollIntoView({ behavior: smooth, block: "start" });
   }
   // from the audit trail or an answer chip: select the step, show it in the timeline and its detail
-  function openSpan(id, note) {
+  // focus: an Audit trail description; a set_vendor_map span then shows that row's own mapping entry first
+  function openSpan(id, note, focus) {
     const r = D.runs[cur];
     const j = r.steps.findIndex((s) => s.span === id || s.review_span === id);
     if (j < 0) return;
     const sub = r.steps[j].span === id ? "" : "review";
-    detail(j, note, sub);
+    detail(j, note, sub, focus);
     const li = document.querySelector(`.step[data-j="${j}"]${sub ? '[data-sub="review"]' : ":not([data-sub])"}`);
     if (li && li.hidden) { let p = li; while (p && !p.hasAttribute("aria-expanded")) p = p.previousElementSibling; if (p) p.click(); }
     if (narrow()) $("detailcard").scrollIntoView({ behavior: smooth, block: "start" });
@@ -501,7 +503,7 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
   }
 
   const reflash = (n) => { if (!n) return; n.classList.remove("flash"); void n.offsetWidth; n.classList.add("flash"); };
-  function detail(j, note, sub) {
+  function detail(j, note, sub, focus) {
     const r = D.runs[cur], s = r.steps[j], d = $("detail"); d.replaceChildren(); $("detailcard").scrollTop = 0;
     sub = sub || "";
     let curLi = null;
@@ -536,7 +538,18 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
     } else if (s.kind === "check") {
       d.append(el("div", "label", s.error ? "status: error. These numbers are in no tool result, so the agent must rewrite its answer once:" : "status: ok. Every number ties to a tool result:"), el("pre", null, s.result));
     } else if (s.kind === "tool") {
-      d.append(el("div", "label", "gen_ai.tool.call.arguments"), el("pre", null, s.args));
+      const hit = focus && s.name === "set_vendor_map" ? (s.mapping || []).find((m) => m[0] === focus) : null;
+      const entry = hit ? { description: hit[0], vendor: hit[1], category: hit[2] } : null;
+      if (entry) {
+        d.append(el("p", "keyline", `This call's entry for the clicked row: ${entry.description} \u2192 ${entry.vendor} (${entry.category})`));
+        let k = j - 1; while (k >= 0 && !(r.steps[k].kind === "chat" && !r.steps[k].error)) k--;
+        if (k >= 0) {
+          const a = el("a", null, `The model's reason is in the chat span just before (step ${stepNo(k) || "?"}) \u2192`); a.href = "#";
+          a.addEventListener("click", (e) => { e.preventDefault(); openStep(k); });
+          const p = el("p", "reason"); p.append(a); d.append(p);
+        }
+      }
+      d.append(el("div", "label", "gen_ai.tool.call.arguments" + (s.args.endsWith(" \u2026") ? " (cut at 700 characters on this page)" : "")), el("pre", null, s.args));
       if (v) {
         d.append(verifySummary(v, r));
         if (v.fix) d.append(el("div", "label", "fix message, sent to the model in the result (in full)"), el("pre", "full", v.fix));
@@ -586,12 +599,12 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
         a.addEventListener("click", (e) => { e.preventDefault(); select(k); $("audit").scrollIntoView({ behavior: smooth }); }); p.append(a, ` (${x.title}) `); });
       box.append(p); return;
     }
-    const link = el("a", null, wb.file); link.href = "https://github.com/JacobDackman/ledger-lint/blob/main/" + wb.file;
+    const link = el("a", null, wb.file + " (download .xlsx)"); link.href = "https://github.com/JacobDackman/ledger-lint/raw/main/" + wb.file;
     const p = el("p", "hint");
     p.append("The Audit trail sheet of this run's published workbook (", link, "). In the file each span cell is a link into my Sentry org, which is private; this page holds the same span IDs. ",
              el("strong", null, "Click a span ID"), " (the first 8 of its 16 characters) to open that span in the timeline. Amber rows were sent back by the review and re-mapped; green rows hold an owner-approved exception.");
     box.append(p);
-    const sb = (id, cls, note) => { const b = el("button", "spanbtn" + (cls ? " " + cls : ""), id.slice(0, 8)); b.type = "button"; b.title = "span " + id; b.addEventListener("click", () => openSpan(id, note)); return b; };
+    const sb = (id, cls, note, focus) => { const b = el("button", "spanbtn" + (cls ? " " + cls : ""), id.slice(0, 8)); b.type = "button"; b.title = "span " + id; b.addEventListener("click", () => openSpan(id, note, focus)); return b; };
     const revised = wb.audit.filter((a) => a.revisions || a.review_span || a.flag || a.owner_exceptions);
     const hasExc = wb.audit.some((a) => a.owner_exceptions);
     let showAll = !revised.length;
@@ -607,11 +620,11 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
         const revInto = (node) => {  // "Other @ span X -> Income @ span Y": make each span ID clickable
           String(a.revisions).split(/(span [0-9a-f]{16})/).forEach((part) => {
             const m = part.match(/^span ([0-9a-f]{16})$/);
-            node.append(m ? sb(m[1], "", `Opened from Audit trail row ${a.row}, revisions: the set_vendor_map call that booked "${a.description}" at that point.`) : document.createTextNode(part));
+            node.append(m ? sb(m[1], "", `Opened from Audit trail row ${a.row}, revisions: the set_vendor_map call that booked "${a.description}" at that point.`, a.description) : document.createTextNode(part));
           });
         };
         const rev = el("td", "opt"); if (a.revisions) revInto(rev);
-        const dec = el("td"); if (a.span) dec.append(sb(a.span, "", `Opened from Audit trail row ${a.row}, sentry_span: the set_vendor_map call that decided "${a.description}" (${a.category}).`));
+        const dec = el("td"); if (a.span) dec.append(sb(a.span, "", `Opened from Audit trail row ${a.row}, sentry_span: the set_vendor_map call that decided "${a.description}" (${a.category}).`, a.description));
         const fl = el("td"); if (a.review_span) fl.append(sb(a.review_span, "review", `Opened from Audit trail row ${a.row}, flagged_by_review: ledger.review span ${a.review_span}, which runs inside this verify_workbook call. It failed, so this draft was not published.`));
         else if (a.flag) fl.append(document.createTextNode(a.flag));
         const desc = el("td", "desc", a.description); desc.append(el("span", "subcat", "→ " + a.category));

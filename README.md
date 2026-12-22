@@ -113,7 +113,7 @@ list beside it as `<name>.exceptions.json` where the owner approved them. So `h2
 `h404m` = held-out D, seed 404, a refund the owner did not approve. Scored runs' folders are
 `runs/<plan>-v<release>-<file>-<model>[-norule][-<condition>]-r<rep>`.
 
-Counts of runs (`python eval/post_numbers.py --table --heldout`). Crashed = the API failed the run (503 storms, dropped connections, quota), never a tool error. Income kept = memo-file runs that left a workbook with every customer payment in Income. Review fired = runs (v0.4 flags, v0.5 blocks). No v0.5 run tried to answer before a passing verify.
+Counts of runs (`python eval/post_numbers.py --table --heldout`). Crashed = the API failed the run (503 storms, dropped connections, quota), never a tool error. Income kept = memo-file runs that left a workbook with every customer payment in Income. Review fired = runs (v0.4 flags, v0.5 blocks). No v0.5 run tried to answer before a passing verify. The table covers the held-out sets only: its v0.5 rows add up to 23 runs, and the 5 dev-file runs (`dev5`) make the 28 scored v0.5 runs; its v0.6 row (12 runs) plus the clean experiment's 23 make the 35 scored v0.6 runs. `python eval/post_numbers.py` prints every scored run.
 
 | Set | Release · model | Runs | Correct workbook | Said "done" while wrong | Memo files: income kept | Review fired | Ended NOT DONE |
 |---|---|---|---|---|---|---|---|

@@ -95,6 +95,8 @@ def export_run(run):
             rv = [x["span_id"] for x in ev["spans"] if x.get("op") == "ledger.review" and e["t0"] - 0.01 <= x["t"] <= e["t1"] + 0.01]
             if rv:  # the ledger.review span runs inside this verify_workbook call
                 step["review_span"] = rv[0]
+            if e["name"] == "set_vendor_map" and isinstance(e["args"], dict):  # args are clipped; keep the whole mapping
+                step["mapping"] = [[m.get("description"), m.get("vendor"), m.get("category")] for m in e["args"].get("mapping", [])]
             steps.append(step)
     keep = ("run_name", "version", "release", "model", "file", "trace_id", "status", "wall_s", "model_calls",
             "tool_errors", "input_tokens", "output_tokens", "total_tokens", "score", "correct", "finished", "false_finish",

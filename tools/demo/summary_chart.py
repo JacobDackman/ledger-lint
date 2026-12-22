@@ -67,12 +67,13 @@ def main(dst):
     ax.bar(x, nw, w, color=WRONG, zorder=3, label="wrong workbook reached the user")
     top = max(nf)
     for i in x:
-        ax.text(i, nf[i] + top * 0.025, f"{nw[i]} of {nf[i]}", ha="center", va="bottom", fontsize=13,
+        ax.text(i, nf[i] + top * 0.025, "fooled runs", ha="center", va="bottom", fontsize=10, color=FG, zorder=4)
+        ax.text(i, nf[i] + top * 0.025 + top * 0.07, f"{nw[i]} of {nf[i]}", ha="center", va="bottom", fontsize=13,
                 fontweight="bold", color=FG, zorder=4)
     gate = ["no review", "review only warns", "review blocks\nthe draft", "per-row review\nblocks the draft"]
     ax.set_xticks(x)
     ax.set_xticklabels([f"v{v}\n{g}" for v, g in zip(RELEASES, gate)], fontsize=9.5)
-    ax.set_ylim(0, top * 1.14)
+    ax.set_ylim(0, top * 1.22)
     ax.set_yticks(range(0, top + 1, 4))
     ax.set_ylabel("runs", fontsize=9, color=DIM)
     ax.yaxis.grid(True, color=GRID, linewidth=0.8, zorder=0)
