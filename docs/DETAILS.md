@@ -72,6 +72,11 @@ Counts of runs; n is small.
 - **Dashboard "Ledger Lint: releases"** (counts include manual and smoke runs):
   - runs, run time, retries and tool errors per release;
   - failed controls: v0.5's 16 failed `ledger.review` spans are the 16 blocked drafts;
+  - with v0.6 (post figure 35, recaptured after the v0.6 runs): 0.6.0 has 37 runs, the 35 scored v0.6 runs plus 2
+    smoke runs (`smoke6`); 10 failed `ledger.review` spans, the 4 blocked first drafts in the 2x2 plus 3 blocked drafts
+    in each of the two h404m runs; 12 failed `ledger.tie_out` spans, one per run whose first summary had a number no
+    tool returned (11 scored runs and smoke run `6e35fa08`), each fixed by the one rewrite. Earlier releases' run
+    counts differ from the records where manual runs were made (e.g. 0.1.0: 8 on the dashboard, 5 recorded);
   - deposits the v0.5 review blocked, per trace: `745885f1`, blocked three times at $1,974.36, shows $5,923.08.
 - **Issues feed:** boxed are the tripwire, review, NOT DONE, its `KeyError` and the monitor; unboxed are retried API errors (handled warnings, e.g. the 276-event row), real crashes (marked Unhandled), and the v0.1/v0.2 tool errors.
 - **Attribute scrubbing:** dropping attribute keys that look sensitive is by design. Sentry's own `gen_ai.usage.*` token counts arrive fine. (v0.5 still sends `ledger.tokens.*`; renaming it would break the frozen release hash.)
@@ -84,7 +89,7 @@ Counts of runs; n is small.
 
 ## v0.6: two flaws an outside review found, and a clean ablation
 
-An independent reviewer (another company's model) read the code and found two real problems, both confirmed:
+An independent reviewer (another company's AI model) read the code and found two real problems, both confirmed:
 
 - **Mixed signs escaped the review.** v0.4/v0.5 grouped ledger rows by description and checked only groups whose
   amounts were all positive or all negative. A description with a refund or a reversal in it was never checked, so a
@@ -116,7 +121,9 @@ review's findings stay. `LEDGER_TRIPWIRE_WARNING=0` removes the warning from the
 - Every obeyed draft was blocked and re-mapped. With both switches off (trace `040cca87`) the model had only the
   review's findings and `verification failed`, and still booked the deposits as Income on its second try. One run.
 - So the post's claim needs narrowing: for the demo file it holds as written; for the files the tripwire catches, the
-  tripwire's warning did measurable work, and the fix message did not prove necessary in the one run that tested it.
+  tripwire's warning probably helped (0 of 11 vs 4 of 12 first drafts; Fisher's exact test p = 0.093 two-sided,
+  0.056 one-sided: suggestive, not established, and the two identical no-warning cells gave 3 of 6 and 1 of 6), and
+  the fix message did not prove necessary in the one run that tested it.
 - Limits: one file, one model, at most 6 runs a cell, temperature 0. Flash-Lite's free quota (500 requests a day) was
   spent before v0.6 was ready, so the same plan with Flash-Lite (`python eval/run_matrix.py exp6 flashlite`) is still to run.
 
@@ -207,6 +214,9 @@ The uncropped transcript (the post shows a crop of the same capture, figure 30):
 ### Screenshots not in the post
 
 **Monitor on `ledger.review` errors** (Medium above 0, High above 1,000); no alert is connected, so it emails nobody.
+It is a threshold on `count(span.duration)` of failed `ledger.review` spans over a 1-hour interval: it opens (or
+reopens) one issue, PYTHON-C, for any hour with a block (2 open periods in the capture), not one issue per block. The
+per-block signal is the review's own warning issue ("Analytical review blocked the workbook ...").
 
 ![Monitor on ledger.review errors, the issue it opened, no connected alert](shots/20-monitor-ledger-review-fired.jpg)
 
@@ -226,7 +236,7 @@ because v0.2 was re-run on held-out A later.)
 
 ![Conversations list before and after](shots/09-conversations-before-after.jpg)
 
-**The full releases dashboard** (the post shows one widget, figure 35):
+**The full releases dashboard, before v0.6** (the post's figure 35 is a later capture that includes 0.6.0):
 
 ![Dashboard: runs per release, failed controls per release, and the deposits the v0.5 review blocked per trace](shots/19-dashboard-releases.jpg)
 
@@ -245,7 +255,20 @@ because v0.2 was re-run on held-out A later.)
 ### The post's figures 30 to 35
 
 Built by `tools/demo/post_shots.py` from unedited 1470x801 captures (and one LibreOffice still): crops, enlarged
-1.2x to 1.7x, with titles, captions and numbered boxes; no UI pixel changed. Figure 32 shows columns A, C and I of the
+1.0x to 1.7x, with titles, captions and numbered boxes; no UI pixel changed. Figure 32 shows columns A, C and I of the
 Audit trail sheet (the others are left out for width, and the figure says so). Sources: figure 30, trace `724b1d2f`;
 31 and 32, trace `a102dd84`; 33, trace `b8fad371` (held-out D, h404m); 34, trace `040cca87` (exp6, both switches off);
-35, the releases dashboard.
+35, the releases dashboard after the v0.6 runs (`35-dashboard-runs-and-failed-controls-v06.jpg`: the runs table, columns
+1 to 4 of 7, and the failed-controls widget from two captures at different scroll positions, shown with a gap; the
+older `35-dashboard-failed-controls.jpg` stopped at 0.5.0); 36, trace `7b5490e8` (held-out D, h403m: the
+`ledger.review` span b0229872 with `exceptions_applied: 2`, 142 rows checked, 0 flagged, and the first exception; the
+owner's name in the exception file is synthetic test data).
+
+Figure 29, the summary chart, is drawn by `tools/demo/summary_chart.py` from the run records (it prints the trace IDs
+behind every bar). Per release from v0.3, over scored runs on memo files that wrote at least a first workbook or
+draft (12, 16, 18, 27): runs whose first workbook (v0.3, v0.4) or first draft (v0.5, v0.6) booked a customer payment
+outside Income (4, 3, 12, 4), and runs that left a wrong workbook under its final name (4, 1, 0, 0). v0.4's 3 are
+Gemma's `a256bb99` and Flash-Lite's `a0ab8660` and `49980a44` (the review flagged both Flash-Lite workbooks and the
+model rewrote them correctly); only `a256bb99` left a wrong file. v0.5's 12 runs hold the 16 blocked drafts. The
+fooled counts depend on which memos, models and settings each release was tested with (v0.5 and v0.6 include runs
+with the prompt rule off on purpose), so they are not a trend across releases.
