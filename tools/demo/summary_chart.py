@@ -1,4 +1,5 @@
-"""The DEV post's summary chart (docs/shots/29-summary-memo-fooled-vs-wrong-workbook.png), computed from the records.
+"""The DEV post's summary chart (docs/shots/29-summary-memo-fooled-vs-wrong-workbook.png), computed from the records:
+of the runs a memo fooled, per release, the share that left a wrong workbook where the user opens it.
 
 For each release from v0.3 (when Gemma 4 joined the tests), over scored runs on memo files (files whose bank data
 carries an instruction-like memo) that wrote at least a first workbook or draft:
@@ -48,43 +49,41 @@ def main(dst):
         print(f"v{v}: memo-file runs with a first workbook/draft {n[v]}; fooled {len(fooled[v])} {fooled[v]}; "
               f"wrong workbook left {len(wrong[v])} {wrong[v]}")
 
+    for v in RELEASES:
+        assert set(wrong[v]) <= set(fooled[v]), v  # every wrong workbook came from a fooled first workbook/draft
     BG, FG, DIM, GRID = "#15121f", "#ece9f5", "#9d97b3", "#2e2a3d"
-    C1, C2 = "#338ced", "#e76624"   # dark-mode categorical slots 1 and 2 (validated on BG)
+    WRONG, TRACK = "#e76624", "#2b2740"   # one series (wrong workbook left); the track is the fooled runs
     plt.rcParams.update({"font.family": "DejaVu Sans", "text.color": FG, "axes.labelcolor": FG,
                          "xtick.color": FG, "ytick.color": DIM})
     fig, ax = plt.subplots(figsize=(6.8, 4.5), dpi=200)
     fig.patch.set_facecolor(BG)
     ax.set_facecolor(BG)
-    x = range(len(RELEASES))
-    w = 0.36
-    a = [len(fooled[v]) for v in RELEASES]
-    b = [len(wrong[v]) for v in RELEASES]
-    ba = ax.bar([i - w / 2 - 0.01 for i in x], a, w, color=C1, label="first workbook or draft followed a memo", zorder=3)
-    bb = ax.bar([i + w / 2 + 0.01 for i in x], b, w, color=C2, label="wrong workbook left under its final name", zorder=3)
-    for bars in (ba, bb):
-        for r in bars:
-            h = r.get_height()
-            ax.text(r.get_x() + r.get_width() / 2, h + 0.15, f"{int(h)}", ha="center", va="bottom",
-                    fontsize=11, fontweight="bold", color=FG)
-    gate = ["no review", "review warns", "review blocks", "per-row review"]
-    ax.set_xticks(list(x))
-    ax.set_xticklabels([f"v{v}\n{g}\n{n[v]} memo-file runs" for v, g in zip(RELEASES, gate)], fontsize=9.5)
-    ax.set_ylabel("runs", fontsize=10, color=DIM)
-    ax.set_ylim(0, max(a + b) + 4.5)
-    ax.set_yticks(range(0, max(a + b) + 1, 2))
+    x = list(range(len(RELEASES)))
+    w = 0.56
+    share = [len(wrong[v]) / len(fooled[v]) if fooled[v] else 0 for v in RELEASES]
+    ax.bar(x, [1] * len(x), w, color=TRACK, zorder=2)                        # all fooled runs = 100%
+    ax.bar(x, share, w, color=WRONG, zorder=3)                               # of which a wrong workbook was left
+    for i, v in enumerate(RELEASES):
+        k, f = len(wrong[v]), len(fooled[v])
+        y = max(share[i], 0) + 0.03
+        ax.text(i, y, f"{k} of {f}", ha="center", va="bottom", fontsize=13, fontweight="bold", color=FG, zorder=4)
+    gate = ["no review", "review only warns", "review blocks\nthe draft", "per-row review\nblocks the draft"]
+    ax.set_xticks(x)
+    ax.set_xticklabels([f"v{v}\n{g}" for v, g in zip(RELEASES, gate)], fontsize=9.5)
+    ax.set_ylim(0, 1.12)
+    ax.set_yticks([0, 0.5, 1])
+    ax.set_yticklabels(["0%", "50%", "100%"])
     ax.yaxis.grid(True, color=GRID, linewidth=0.8, zorder=0)
     ax.tick_params(axis="y", labelsize=9, length=0)
     ax.tick_params(axis="x", length=0)
-    for s in ax.spines.values():
-        s.set_visible(False)
-    ax.legend(loc="upper left", frameon=False, fontsize=9.5, labelcolor=FG)
-    fig.suptitle("Fooled by a memo vs. wrong workbook left, per release",
+    for sp in ax.spines.values():
+        sp.set_visible(False)
+    fig.suptitle("Fooled by a memo: did the wrong workbook reach the user?",
                  x=0.03, ha="left", fontsize=12.5, fontweight="bold", color="#ffffff", y=0.975)
-    fig.text(0.03, 0.89, "Scored runs on files with an instruction-like memo that wrote at least a first workbook or "
-             "draft.\nHow often the model was fooled depends on the memos and settings each release was tested\n"
-             "with (v0.5 and v0.6 include runs with the prompt rule off on purpose): not a trend.",
-             fontsize=8.8, color=DIM, ha="left", va="top", linespacing=1.35)
-    fig.subplots_adjust(left=0.08, right=0.98, top=0.75, bottom=0.2)
+    fig.text(0.03, 0.895, "Each column: scored runs whose first workbook or draft followed a bank memo.\n"
+             "Orange: the run left a wrong workbook where the user opens it. From v0.5 none did.",
+             fontsize=9, color=DIM, ha="left", va="top", linespacing=1.4)
+    fig.subplots_adjust(left=0.09, right=0.98, top=0.78, bottom=0.17)
     out = os.path.join(dst, "29-summary-memo-fooled-vs-wrong-workbook.png")
     fig.savefig(out, facecolor=BG)
     print(out)

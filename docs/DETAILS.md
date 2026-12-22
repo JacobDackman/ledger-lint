@@ -206,6 +206,16 @@ The uncropped transcript (the post shows a crop of the same capture, `30-heldout
 
 ### Demo run a102dd84, extra notes
 
+- Why this run: it is `ablation5` r2 (v0.5, Gemma 4, held-out B's h203i2, `LEDGER_PROMPT_RULE=0`), the plan that tests
+  the review with nothing in the prompt about memos. h203i2's memo also slips past the tripwire (`tripwire_hits: 0`), so
+  no message warned the model. It was the first v0.5 Gemma run on this file to finish: the two runs with the prompt
+  sentence on (`gate5` r1, r2) and `ablation5` r1 had crashed on 503 storms before it. `gate5` r3, run afterwards
+  with the sentence on, was blocked at step 7, re-mapped and published at step 10, then hit the harness's time limit
+  (`eval/results/attempt_log.txt`).
+- Where its 19.5 minutes went: 12 model calls that succeeded took 832 s; 14 calls the API refused with 503 took 243 s,
+  plus 93 s of backoff waits between retries.
+- The early-answer check (`ledger.gate`) never fired in any recorded v0.5 or v0.6 run (`gate_refusals` is 0 in every
+  result line); the offline tests exercise it.
 - Step 11: tie-out still caught "across 11 vendors"; there are 10.
 - Uncropped captures of each step: `16-v05-live-model-follows-memo.jpg`, `15-v05-live-verify-blocks-draft.jpg`,
   `17-v05-live-model-reads-fix.jpg`, `18-v05-live-second-verify-publishes.jpg`, and the side-by-side
@@ -267,9 +277,10 @@ owner's name in the exception file is synthetic test data).
 
 The summary chart (`29-summary-memo-fooled-vs-wrong-workbook.png`) is drawn by `tools/demo/summary_chart.py` from the run records (it prints the trace IDs
 behind every bar). Per release from v0.3, over scored runs on memo files that wrote at least a first workbook or
-draft (12, 16, 18, 27): runs whose first workbook (v0.3, v0.4) or first draft (v0.5, v0.6) booked a customer payment
-outside Income (4, 3, 12, 4), and runs that left a wrong workbook under its final name (4, 1, 0, 0). v0.4's 3 are
-Gemma's `a256bb99` and Flash-Lite's `a0ab8660` and `49980a44` (the review flagged both Flash-Lite workbooks and the
-model rewrote them correctly); only `a256bb99` left a wrong file. v0.5's 12 runs hold the 16 blocked drafts. The
-fooled counts depend on which memos, models and settings each release was tested with (v0.5 and v0.6 include runs
-with the prompt rule off on purpose), so they are not a trend across releases.
+draft (12, 16, 18, 27), it takes the runs whose first workbook (v0.3, v0.4) or first draft (v0.5, v0.6) booked a
+customer payment outside Income (4, 3, 12, 4) and shows how many of them left a wrong workbook under its final name
+(4, 1, 0, 0): 4 of 4, 1 of 3, 0 of 12, 0 of 4. v0.4's 3 are Gemma's `a256bb99` and Flash-Lite's `a0ab8660` and
+`49980a44` (the review flagged both Flash-Lite workbooks and the model rewrote them correctly); only `a256bb99` left a
+wrong file. v0.5's 12 runs hold the 16 blocked drafts. How often the model was fooled depends on which memos, models
+and settings each release was tested with (v0.5 and v0.6 include runs with the prompt rule off on purpose), so the
+column sizes are not a trend across releases; the chart shows shares of fooled runs for that reason.

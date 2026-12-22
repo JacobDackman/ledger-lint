@@ -207,9 +207,10 @@ The harness imports each release unmodified and only observes it (it wraps the m
 `LEDGER_RECORD_CAST=1` to also record each run's terminal (`runs/<run>/terminal.cast`, asciicast v2).
 `LEDGER_RUN_TIMEOUT` (default 3600 s) stops a run that hangs; a stopped run is still recorded, as a timeout.
 Every attempt is kept, crashed or not: `eval/results/*.jsonl` has one line per run, `runs/<run>/` its events, its
-input file and, where recorded, its terminal (workbooks are not committed, except two the replay page's Audit
-trail panel shows: the demo run's in `runs/ablation5-v0.5-h203i2-gemma-norule-r2/` and the clean experiment's
-both-warnings-off run in `runs/exp6-v0.6-h205i3-gemma-norule-fixoff-tripoff-r3/`). Three held-out B attempts reused a run name, so their folder holds the later attempt; `eval/report.py`
+input file and, where recorded, its terminal (workbooks are not committed, except three the replay page's Audit
+trail panel shows: the demo run's in `runs/ablation5-v0.5-h203i2-gemma-norule-r2/`, the clean experiment's
+both-warnings-off run in `runs/exp6-v0.6-h205i3-gemma-norule-fixoff-tripoff-r3/` and held-out D's owner-approved
+exceptions run in `runs/holdout4-v0.6-h403m-gemma-r1/`). Three held-out B attempts reused a run name, so their folder holds the later attempt; `eval/report.py`
 matches folders to runs by trace id.
 
 All data in this repo is synthetic. Built with AI assistance. MIT licensed.
