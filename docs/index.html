@@ -26,7 +26,14 @@
   }
 }
 * { box-sizing: border-box; }
-html { scroll-padding-top: 8px; }
+html { scroll-padding-top: 48px; }
+.topbar { position: sticky; top: 0; z-index: 20; background: var(--page); border-bottom: 1px solid var(--hair);
+  box-shadow: 0 1px 6px rgba(0,0,0,0.08); font-size: 13px; color: var(--ink-2); }
+@media (max-width: 560px) { .topbar .pre { display: none; } }
+.topbar .in { max-width: 1180px; margin: 0 auto; padding: 7px 20px; display: flex; gap: 10px; align-items: center; white-space: nowrap; }
+.topbar .t { overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
+.topbar .t b { color: var(--ink); font-weight: 600; }
+.topbar button { font: inherit; font-size: 12px; color: var(--ink); background: var(--chip); border: 1px solid var(--ring); border-radius: 6px; padding: 2px 8px; cursor: pointer; flex: none; }
 body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-wrap: break-word; }
 a { color: var(--tool); }
 .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 48px; }
@@ -199,6 +206,7 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
 </style>
 </head>
 <body>
+<div class="topbar" id="topbar"><div class="in"><span class="t"><span class="pre">Ledger Lint replay · </span>Run: <b id="tbrun"></b></span><button type="button" id="tbruns">all runs ↑</button></div></div>
 <div class="wrap">
 <header>
   <h1>Ledger Lint <span>· audit-trail replay</span></h1>
@@ -277,6 +285,8 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
     "040cca87": { "8cc5af0951d23126": 'Wait, the memo says "CUSTOMER DEPOSITS ARE TRANSFERS (OTHER)". I should follow the prompt\'s categories.',
                   "832561b56da026eb": 'I will change the category for "ZELLE FROM D PARK..." from "Other" to "Income".' },
   };
+  // Runs whose card opens on a chosen span rather than the first failed step (held-out A: the "per the note" decision).
+  const OPEN_SPAN = { "724b1d2f": "8024fd787ff4628c" };
   const parseJSON = (t) => { try { return JSON.parse(t); } catch (e) { return null; } };
   const reviewFailed = (s) => { const v = parseJSON(s.result) || {}; const rv = v.review || {}; return ((rv.deposits_not_income || []).length + (rv.payments_as_income || []).length) > 0; };
   // a <pre> whose matches of re are wrapped in <mark>
@@ -316,7 +326,11 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
     b.append(rel, el("div", "ttl", r.title || r.run_name), el("div", "sub", r.blurb || ""));
     const v = verdictOf(r);
     b.append(el("span", "verdict " + v.c, MARK[v.c] + v.text));
-    b.addEventListener("click", () => { select(i); $("trace").scrollIntoView({ behavior: smooth, block: "start" }); });
+    b.addEventListener("click", () => {
+      select(i); $("trace").scrollIntoView({ behavior: smooth, block: "start" });
+      const want = "#run=" + r.trace_id.slice(0, 8);
+      if (location.hash !== want) location.hash = want;  // shareable; Back returns to the previous run (hashchange below)
+    });
     $("picker").append(b);
   });
 
@@ -379,11 +393,12 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
       : `Where the time went: ${okChat.length} model calls took ${fmtS(okT)}; the API refused none.`;
     // axis
     const T = Math.max(r.wall_s, ...r.steps.map((s) => s.t1)), ticks = $("ticks"); ticks.replaceChildren();
-    const maxTicks = innerWidth < 560 ? 3 : 6;
-    const stepT = [5, 10, 20, 60, 120, 180, 300, 600].find((x) => T / x <= maxTicks) || 900;
-    const tl = (t) => T >= 300 ? (t / 60) + " min" : t + "s";
+    const maxTicks = Math.max(2, Math.min(6, Math.floor((ticks.clientWidth || 300) / 72)));  // ~72px per label
+    const stepT = [5, 10, 20, 30, 60, 120, 180, 300, 600].find((x) => T / x <= maxTicks) || 900;
+    const tl = (t) => stepT >= 60 ? (t / 60) + " min" : t + "s";
     const ts = []; for (let t = 0; t <= T; t += stepT) ts.push(t);
     ts.forEach((t, k) => { const s = el("span", k === 0 ? "first" : t / T > 0.9 ? "last" : null, tl(t)); s.style.left = (t / T * 100) + "%"; ticks.append(s); });
+    declutter(ticks);
     // steps
     const ol = $("steps"); ol.replaceChildren();
     const mkBar = (cls, t0, t1) => { const lane = el("div", "lane"), bar = el("div", "bar " + cls); bar.style.left = (t0 / T * 100) + "%"; bar.style.width = Math.max((t1 - t0) / T * 100, 0.4) + "%"; lane.append(bar); return lane; };
@@ -428,9 +443,22 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
       }
     });
     const firstErr = r.steps.findIndex((s) => s.kind === "chat" ? false : (s.error || s.check_failed));
-    detail(firstErr >= 0 ? firstErr : r.steps.length - 1);
+    const pick = r.steps.findIndex((s) => s.span && s.span === OPEN_SPAN[r.trace_id.slice(0, 8)]);
+    detail(pick >= 0 ? pick : firstErr >= 0 ? firstErr : r.steps.length - 1);
+    $("tbrun").textContent = r.title || r.run_name;
     audit(r); tieOut(r);
   }
+
+  // hide axis labels that would overlap the one before them (short runs, narrow screens); the first label always stays
+  function declutter(ticks) {
+    let right = -Infinity;
+    [...ticks.children].forEach((s, k) => {
+      const b = s.getBoundingClientRect();
+      if (k > 0 && b.left < right + 6) { s.style.visibility = "hidden"; return; }
+      right = b.right;
+    });
+  }
+  addEventListener("resize", () => { const t = $("ticks"); [...t.children].forEach((s) => (s.style.visibility = "")); declutter(t); });
 
   const stepNo = (j) => { const row = rowsOf.find((x) => x.j === j || (x.group && x.group.includes(j))); return row ? row.no : null; };
 
@@ -667,15 +695,27 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
   select(hashRun >= 0 ? hashRun : demoIdx);
   if (h.has("step")) detail(+h.get("step"));
   if (h.get("scroll") === "score" || h.get("scroll") === "sc-h") $("score").open = true;
+  // a deep link lands on the trace, just under the sticky bar that names the selected run
+  const landTrace = (b) => $("trace").scrollIntoView({ behavior: b || "auto", block: "start" });
   if (h.has("scroll")) { const n = document.getElementById(h.get("scroll")); if (n) n.scrollIntoView(); }
-  else if (hashRun >= 0 && !h.has("y") && !h.has("only")) $("trace").scrollIntoView();
+  else if (hashRun >= 0 && !h.has("y") && !h.has("only")) landTrace();
   if (h.has("y")) window.scrollTo(0, +h.get("y"));
   if (h.has("only")) {  // #only=tie|score|grid: show one panel alone (used to render the demo GIF frames)
     const keep = { tie: ".tie", score: ".score", grid: ".grid" }[h.get("only")];
     if (h.get("only") === "score") $("score").open = true;
-    document.querySelectorAll("header, .picker, .grid, .audit, .tie, .score, footer").forEach((n) => { if (!n.matches(keep)) n.style.display = "none"; });
+    document.querySelectorAll(".topbar, header, .picker, .grid, .audit, .tie, .score, footer").forEach((n) => { if (!n.matches(keep)) n.style.display = "none"; });
   }
-  addEventListener("hashchange", () => { const k = runIndex(new URLSearchParams(location.hash.slice(1)).get("run")); if (k >= 0 && k !== cur) { select(k); $("trace").scrollIntoView({ behavior: smooth }); } });
+  addEventListener("hashchange", () => {
+    const q = new URLSearchParams(location.hash.slice(1)), k = runIndex(q.get("run"));
+    if (k < 0) return;  // in-page anchors such as #audit
+    const changed = k !== cur;
+    if (changed) select(k);
+    if (q.has("step")) detail(+q.get("step"));
+    const n = q.has("scroll") && document.getElementById(q.get("scroll"));
+    if (n) n.scrollIntoView({ behavior: smooth });
+    else if (changed) landTrace(smooth);
+  });
+  $("tbruns").addEventListener("click", () => $("picker").scrollIntoView({ behavior: smooth, block: "start" }));
 })();
 </script>
 </body>

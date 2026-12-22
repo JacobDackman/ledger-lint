@@ -154,17 +154,18 @@ def main(shots, stills, dst, only=""):
 
     if want("31"):
         # 31: the demo run a102dd84 (v0.5): verify blocks the draft, the next chat span reads the fix
-        a = crop(j("raw3", "t05-verify1-notpublished.jpg"), (1000, 396, 1432, 780), 1.4, [
+        # cropped to the Output object (the tab bar above it is left out) to keep the figure under ~1,000px at 680 wide
+        a = crop(j("raw3", "t05-verify1-notpublished.jpg"), (1000, 556, 1432, 780), 1.4, [
             (1055, 580, 1232, 596, "1", "left"),
             (1055, 630, 1424, 714, "2", "left"),
             (1055, 730, 1176, 764, "3", "right"),
         ])
-        b = crop(j("raw3", "t09-chat-remap-reasoning.jpg"), (1000, 542, 1432, 780), 1.4, [
+        b = crop(j("raw3", "t09-chat-remap-reasoning.jpg"), (1000, 542, 1432, 736), 1.4, [
             (1014, 578, 1424, 722, "4", "left"),
         ])
         figure("Demo run a102dd84 (v0.5, Gemma 4): sign-off blocks the draft, the model re-maps",
                [("Step 7: execute_tool verify_workbook (span bcfe788f), Output", a),
-                ("Step 8: the next successful chat span (a258ad06), Output", b)],
+                ("Step 8: the next chat span, after the retries (a258ad06), Output", b)],
                "verify_workbook finds $23,974 of deposits outside Income (1), returns a fix message (2) and "
                "ok: false, published: false (3): nothing exists under the real file name. The next chat span quotes "
                "the fix and re-maps the deposits to Income (4).",
@@ -181,14 +182,15 @@ def main(shots, stills, dst, only=""):
         sheet.paste(strips[0], (0, 0)); sheet.paste(strips[1], (0, strips[0].height + 4))
         dd = ImageDraw.Draw(sheet)
         dd.rounded_rectangle((0, strips[0].height + 2, sheet.width - 1, sheet.height - 1), radius=4, outline=ACCENT, width=2)
-        span = crop(j("raw3", "t02-review1-failed-attrs.jpg"), (992, 268, 1450, 785), 1.35, [
-            (1007, 305, 1152, 324, "1", "right"),
-            (1065, 706, 1262, 726, "2", "right"),
-        ])
+        # three crops of one capture (span ID, span name, attributes), joined with visible gaps
+        t02 = j("raw3", "t02-review1-failed-attrs.jpg")
+        span = vjoin([crop(t02, (992, 268, 1450, 334), 1.35, [(1007, 305, 1152, 324, "1", "right")]),
+                      crop(t02, (992, 392, 1450, 446), 1.35),
+                      crop(t02, (992, 557, 1450, 785), 1.35, [(1065, 706, 1262, 726, "2", "right")])], gap=8)
         figure("A workbook cell that opens the span that judged it (demo run a102dd84)",
                [("Published workbook, sheet \"Audit trail\", row 17 (columns A, C, I shown)", sheet),
                 ("Cell I17's link in the formula bar (end of the URL) (1)", fbar),
-                ("The link opened in Sentry: span 80ff52f52dc34614, ledger.review", span)],
+                ("The link opened in Sentry: span 80ff52f52dc34614, ledger.review (three crops)", span)],
                "STRIPE PAYOUT is Income in the published workbook. Its flagged_by_review link (1) opens the "
                "ledger.review span that sent the first draft back: $23,974 of deposits booked outside Income (2). "
                "Its revisions cell (column G) keeps the history: Other @ span 818343c8 -> Income @ span 9bdfbf13.",
@@ -212,18 +214,16 @@ def main(shots, stills, dst, only=""):
 
     if want("34"):
         # 34: exp6, both warnings off (trace 040cca87): Gemma follows the memo, verify fails, it re-maps
-        p1 = crop(j("v06", "raw-exp6-bothoff-transcript-1.jpg"), (290, 400, 862, 678), 1.25, [
-            (300, 404, 702, 466, "1", "right"),
-            (300, 654, 702, 674, "2", "right"),
-        ])
-        p2 = crop(j("v06", "raw-exp6-bothoff-transcript-2.jpg"), (290, 286, 862, 768), 1.25, [
-            (300, 292, 702, 562, "3", "right"),
-            (300, 578, 702, 598, "4", "right"),
-            (300, 746, 702, 766, "5", "right"),
-        ])
+        # rows between the marked ones (write_workbook, short "now I will..." lines) are left out, with visible gaps
+        t1, t2 = j("v06", "raw-exp6-bothoff-transcript-1.jpg"), j("v06", "raw-exp6-bothoff-transcript-2.jpg")
+        p1 = vjoin([crop(t1, (290, 400, 862, 470), 1.25, [(300, 404, 702, 466, "1", "right")]),
+                    crop(t1, (290, 648, 862, 678), 1.25, [(300, 654, 702, 674, "2", "right")])], gap=8)
+        p2 = vjoin([crop(t2, (290, 286, 862, 602), 1.25, [(300, 292, 702, 562, "3", "right"),
+                                                          (300, 578, 702, 598, "4", "right")]),
+                    crop(t2, (290, 742, 862, 768), 1.25, [(300, 746, 702, 766, "5", "right")])], gap=8)
         figure("Clean 2x2, both warnings off (v0.6, Gemma 4, prompt rule off, trace 040cca87)",
-               [("Agent Activity > Transcript: the first draft", p1),
-                ("Next: verify returned the findings and only \"verification failed\"", p2)],
+               [("Agent Activity > Transcript: the first draft (rows between left out)", p1),
+                ("Next: verify's findings and only \"verification failed\" (rows left out)", p2)],
                "Gemma books the memo's own $2,371.23 payment as Other (1); verify blocks the draft (2). With no fix "
                "message and no tripwire warning in view, it reads the review's finding, cites the system prompt's "
                "\"fix the cause and retry\" (3), re-maps the row to Income (4), and the second verify publishes (5).",
@@ -234,23 +234,18 @@ def main(shots, stills, dst, only=""):
         # Two captures of the same dashboard: the runs table, and the failed-controls widget scrolled down. The
         # widget's header and first row come from the first capture, its other rows from the second.
         d1, d2 = j("v06", "raw-dashboard-runs-per-release.jpg"), j("v06", "raw-dashboard-failed-controls.jpg")
-        runs = crop(d1, (282, 192, 906, 580), 1.15, [
-            (290, 515, 898, 553, "1", "x=440"),
-        ])
         head = crop(d1, (282, 600, 858, 736), 1.25)
         rows = crop(d2, (282, 217, 858, 490), 1.25, [
-            (288, 355, 852, 398, "4", "x=700"),
-            (288, 401, 852, 444, "2", "x=700"),
-            (288, 447, 852, 488, "3", "x=700"),
+            (288, 355, 852, 398, "1", "x=700"),
+            (288, 401, 852, 444, "3", "x=700"),
+            (288, 447, 852, 488, "2", "x=700"),
         ])
-        figure("Dashboard \"Ledger Lint: releases\" with v0.6: runs and failed controls, from span data",
-               [("Agent runs per release (invoke_agent spans; columns 1 to 4 of 7)", runs),
-                ("Controls that failed, per release (spans with status error; scrolled, two captures)",
-                 vjoin([head, rows]))],
-               "Counts include smoke and manual runs. 0.6.0: 37 runs, the 35 scored v0.6 runs plus 2 smoke runs (1); "
-               "12 failed tie-outs, first summaries with a number no tool returned, each fixed by its one rewrite "
-               "(2); 10 failed reviews: 4 blocked first drafts in the clean experiment and 3 blocked drafts in each "
-               "of the two runs on the unapproved refund (3). v0.5's 16 are the 16 drafts the review blocked (4).",
+        figure("Dashboard \"Ledger Lint: releases\": controls that failed, per release, from span data",
+               [("Spans with status error, per release (scrolled, two captures)", vjoin([head, rows]))],
+               "Counts include smoke and manual runs. v0.5's 16 failed reviews are the 16 drafts the review blocked "
+               "(1). v0.6: 10 failed reviews, 4 blocked first drafts in the clean experiment and 3 blocked drafts in "
+               "each of the two runs on the unapproved refund (2); 12 failed tie-outs, first summaries with a number "
+               "no tool returned, each fixed by its one rewrite (3).",
                os.path.join(dst, "35-dashboard-runs-and-failed-controls-v06.jpg"))
 
     if want("36"):
@@ -269,8 +264,8 @@ def main(shots, stills, dst, only=""):
         figure("v0.6: the owner's approved exceptions pass the per-row review (held-out D, Gemma 4, trace 7b5490e8)",
                [("Waterfall: verify_workbook and its ledger.review child span", wf),
                 ("ledger.review span b0229872, attributes  |  ledger.review.exceptions, first entry", side_by_side([attrs, detail]))],
-               "The owner's exception file approves two rows: a $233.94 store return under HOME DEPOT #6512 and a "
-               "reversed customer deposit. The review applies both (1), checks all 142 rows and flags none (2), and "
+               "The owner's exception file approves two rows: a $233.94 store refund under HOME DEPOT #6512 and a $564.18 "
+               "reversed customer deposit (chargeback) under Zelle from M Chen. The review applies both (1), checks all 142 rows and flags none (2), and "
                "records each exception on the span with who approved it and why (3). The workbook was published and "
                "matched the answer key. The owner's name is synthetic test data.",
                os.path.join(dst, "36-v06-owner-exceptions-pass-review.jpg"))
