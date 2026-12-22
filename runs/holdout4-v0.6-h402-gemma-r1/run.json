@@ -1,0 +1,33 @@
+{
+ "version": "0.6",
+ "release": "ledger-lint@0.6.0",
+ "environment": "eval-holdout4",
+ "model": "gemma-4-31b-it",
+ "csv": "eval/files/h402.csv",
+ "trace_id": "d33d089cfaba4b4c833c9b8c4ab88c5a",
+ "agent_span_id": "961d3918e85e7070",
+ "status": "crash: ServerError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again ",
+ "wall_s": 1010.06,
+ "model_calls": 4,
+ "model_errors": 15,
+ "tool_calls": 4,
+ "tool_errors": 0,
+ "input_tokens": 4729,
+ "output_tokens": 124,
+ "reasoning_tokens": 127,
+ "total_tokens": 4980,
+ "final_text": "",
+ "stdout": "[step 1] inspect_file({\"path\": \"/home/user/ledger-lint/runs/holdout4-v0.6-h402-gemma-r1/input_messy.csv\"})\n[step 2] model 503, retrying in 3s\n[step 2] model 503, retrying in 6s\n[step 2] model 503, retrying in 12s\n[step 2] clean_rows({\"path\": \"/home/user/ledger-lint/runs/holdout4-v0.6-h402-gemma-r1/input_messy.csv\"})\n[step 3] dedupe({})\n[step 4] list_vendors({})\n[step 5] model 503, retrying in 3s\n[step 5] model 503, retrying in 6s\n[step 5] model 503, retrying in 12s\n[step 5] model 503, retrying in 24s\n[step 5] model 503, retrying in 48s\n[step 5] model 503, retrying in 60s\n[step 5] model 503, retrying in 60s\n[step 5] model 503, retrying in 60s\n[step 5] model 503, retrying in 60s\n[step 5] model 503, retrying in 60s\n[step 5] model 503, retrying in 60s\n",
+ "done": null,
+ "gate_refusals": 0,
+ "prompt_rule": true,
+ "tripwire_warning": true,
+ "review_fix": true,
+ "experiment": null,
+ "exceptions_loaded": 0,
+ "exceptions_applied": 0,
+ "score": {
+  "file_ok": false,
+  "error": "no workbook"
+ }
+}

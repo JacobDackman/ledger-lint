@@ -94,10 +94,17 @@ def main(plan, only=None, version=None):
             name = f"{plan}-v{v_}-{f}-{(model or 'flashlite').split('-')[0]}{norule}{cond}-r{rep}"
             if name in done or (only and (model or "flashlite").split("-")[0] != only) or (version and version != v_):
                 continue
+            if os.environ.get("LEDGER_ONLY") and os.environ["LEDGER_ONLY"] not in name:  # e.g. one exp6 condition
+                continue
             if max_new and new >= max_new:
                 return
-            new += 1
             run_dir = os.path.join(ROOT, "runs", name)
+            os.makedirs(run_dir, exist_ok=True)
+            try:  # claim the run, so processes started side by side on one plan never run the same case twice
+                os.close(os.open(os.path.join(run_dir, ".claimed"), os.O_CREAT | os.O_EXCL))
+            except FileExistsError:
+                continue
+            new += 1
             env = dict(os.environ, LEDGER_ENV=f"eval-{ENV_OF.get(plan, plan)}", SENTRY_AGENT_HINTS="0", **(extra[0] if extra else {}))
             if model:
                 env["LEDGER_MODEL"] = model
