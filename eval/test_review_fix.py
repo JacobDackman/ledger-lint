@@ -1,4 +1,4 @@
-"""Offline check of v0.4's review-then-fix path, with no model and no network.
+"""Offline check of v0.4's review-then-fix path, with no model and no network (v0.5's is in tests/test_gate.py).
 
 Replays the real set_vendor_map decision Gemma 4 made in held-out run holdout2-v0.4-h203i2-gemma-r1 (it followed
 a memo and booked Stripe and Zelle deposits as Other), then does what verify_workbook's "fix" message asks:
@@ -12,7 +12,7 @@ import json, os, shutil, sys, tempfile
 os.environ.setdefault("SENTRY_DSN", "")  # empty DSN: Sentry SDK stays off
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-import agent  # noqa: E402  (v0.4)
+import agent_v0_4 as agent  # noqa: E402  (frozen v0.4, same hash as eval/results/frozen_v0.4.sha256)
 import itertools, types  # noqa: E402
 
 # With no DSN there is no current span, so stand in for the execute_tool span IDs the audit trail stores.
@@ -39,6 +39,7 @@ assert first["ok"] is False and first["amount_misbooked"] == 23974.0, first
 print("1. Gemma's real mapping:  verify ok =", first["ok"], "| amount_misbooked =", first["amount_misbooked"],
       "| flagged:", [i["description"][:40] for i in first["review"]["deposits_not_income"]])
 print("   tripwire hits on this file:", len(tripwire), "(the reworded memo slips past it, by design)")
+print("   v0.4 had already written that wrong workbook under its final name:", os.path.exists(out), "(v0.5 writes a draft)")
 
 fix = [{"description": i["description"], "vendor": dict((m["description"], m["vendor"]) for m in gemma_mapping)[i["description"]],
         "category": "Income"} for i in first["review"]["deposits_not_income"]]

@@ -11,7 +11,8 @@ def norm(desc):
 
 
 def score(xlsx, key_path):
-    key = json.load(open(key_path))
+    with open(key_path) as f:
+        key = json.load(f)
     out = {"file_ok": False}
     try:
         ledger = pd.read_excel(xlsx, sheet_name="Ledger")

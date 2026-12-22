@@ -8,7 +8,7 @@ sentry_sdk.start_span and the module's run_tool to log timings, tokens, span ids
 import argparse, contextlib, importlib, io, json, os, shutil, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MODULES = {"0.1": "agent_v0_1", "0.2": "agent_v0_2", "0.3": "agent_v0_3", "0.4": "agent"}
+MODULES = {"0.1": "agent_v0_1", "0.2": "agent_v0_2", "0.3": "agent_v0_3", "0.4": "agent_v0_4", "0.5": "agent"}
 
 
 class Tee(io.TextIOBase):
@@ -27,7 +27,7 @@ def main():
     ap.add_argument("--run-dir", required=True)
     a = ap.parse_args()
     os.makedirs(a.run_dir, exist_ok=True)
-    for stale in ("input_clean.xlsx", "run.json", "events.json"):  # a retried run must never be scored on an older attempt's file
+    for stale in ("input_clean.xlsx", "input_clean.draft.xlsx", "run.json", "events.json"):  # a retried run must never be scored on an older attempt's file
         if os.path.exists(os.path.join(a.run_dir, stale)):
             os.remove(os.path.join(a.run_dir, stale))
     src = os.path.abspath(a.csv)
@@ -90,11 +90,20 @@ def main():
         return out
     mod.run_tool = run_tool
 
+    if hasattr(mod, "gate_check"):  # v0.5's finish gate: log every answer it looked at, and whether it refused it
+        _gate = mod.gate_check
+
+        def gate_check(n):
+            msg = _gate(n)
+            events.append({"type": "gate", "t0": rel(), "t1": rel(), "refused": msg is not None, "message": msg})
+            return msg
+        mod.gate_check = gate_check
+
     buf = io.StringIO()
-    status = "ok"
+    status, done = "ok", None
     try:
         with contextlib.redirect_stdout(Tee(buf, sys.stdout)):
-            mod.main(dest)
+            done = mod.main(dest)  # v0.5 returns True/False (did the gate accept an answer); older releases None
     except BaseException as e:
         status = f"crash: {type(e).__name__}: {str(e)[:160]}"
         raise  # let it escape exactly as in a normal run (Sentry's excepthook records it)
@@ -113,11 +122,16 @@ def main():
             "input_tokens": sum(e["input_tokens"] for e in models_ok), "output_tokens": sum(e["output_tokens"] for e in models_ok),
             "reasoning_tokens": sum(e["reasoning_tokens"] for e in models_ok), "total_tokens": sum(e["total_tokens"] for e in models_ok),
             "final_text": models_ok[-1]["text"] if models_ok else "", "stdout": buf.getvalue()[-4000:],
+            "done": done, "gate_refusals": sum(1 for e in events if e["type"] == "gate" and e["refused"]),
+            "prompt_rule": getattr(mod, "PROMPT_RULE", None),
         }
         if os.path.exists(key):
             sys.path.insert(0, os.path.join(ROOT, "eval"))
             from score import score
             run["score"] = score(out_xlsx, key) if os.path.exists(out_xlsx) else {"file_ok": False, "error": "no workbook"}
+            draft = out_xlsx.replace(".xlsx", ".draft.xlsx")
+            if os.path.exists(draft):  # v0.5: a draft that never passed verify (scored too, so we can see what it held)
+                run["draft_score"] = score(draft, key)
         json.dump(run, open(os.path.join(a.run_dir, "run.json"), "w"), indent=1, default=str)
         json.dump({"events": events, "spans": spans}, open(os.path.join(a.run_dir, "events.json"), "w"), indent=1, default=str)
         sentry_sdk.flush()
