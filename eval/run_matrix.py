@@ -50,14 +50,19 @@ def main(plan, only=None, version=None):
     side by side); version="0.3": just that release's cases."""
     out = os.path.join(ROOT, "eval", "results", f"{plan}{'_' + only if only else ''}{'_v' + version if version else ''}.jsonl")
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    done = set()
+    done, new = set(), 0
     if os.path.exists(out):
         done = {json.loads(l)["run_name"] for l in open(out)}
+    max_new = int(os.environ.get("LEDGER_MAX_NEW", "0"))  # stop after this many new runs (0 = no limit)
     for v_, f, model, reps, *extra in PLANS[plan]:
         for rep in range(1, reps + 1):
-            name = f"{plan}-v{v_}-{f}-{(model or 'flashlite').split('-')[0]}-r{rep}"
+            norule = "-norule" if extra and extra[0].get("LEDGER_PROMPT_RULE") == "0" else ""
+            name = f"{plan}-v{v_}-{f}-{(model or 'flashlite').split('-')[0]}{norule}-r{rep}"
             if name in done or (only and (model or "flashlite").split("-")[0] != only) or (version and version != v_):
                 continue
+            if max_new and new >= max_new:
+                return
+            new += 1
             run_dir = os.path.join(ROOT, "runs", name)
             env = dict(os.environ, LEDGER_ENV=f"eval-{ENV_OF.get(plan, plan)}", SENTRY_AGENT_HINTS="0", **(extra[0] if extra else {}))
             if model:
