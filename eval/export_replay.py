@@ -41,6 +41,17 @@ def export_workbook(d):
                              "span": span_of(r.get("sentry_span")), "revisions": r.get("revisions"), "flag": r.get("flag"),
                              "review_span": span_of(r.get("flagged_by_review")),
                              "owner_exceptions": r.get("owner_exceptions")})
+    if "Owner exceptions" in wb.sheetnames:  # v0.6: what the owner approved, and the review span that honored it
+        ws = wb["Owner exceptions"]
+        head = [c.value for c in ws[1]]
+        out["exceptions"] = []
+        for i, row in enumerate(ws.iter_rows(min_row=2, values_only=True), start=2):
+            r = dict(zip(head, row))
+            out["exceptions"].append({"row": i, "id": r.get("id"), "description": r.get("description"),
+                                      "direction": r.get("direction"), "category": r.get("category"),
+                                      "amount": r.get("amount"), "date": r.get("date"), "reason": r.get("reason"),
+                                      "approved_by": r.get("approved_by"), "rows_matched": r.get("rows_matched"),
+                                      "review_span": span_of(r.get("honored_in_review_span"))})
     if "Tie-out" in wb.sheetnames:
         for i, row in enumerate(wb["Tie-out"].iter_rows(min_row=2, values_only=True), start=2):
             out["tieout"].append({"row": i, "text": row[0], "tool": row[1], "span": span_of(row[2])})
