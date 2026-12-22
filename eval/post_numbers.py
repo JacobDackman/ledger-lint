@@ -175,6 +175,13 @@ def main():
               f"misbooked_caught={r['misbooked_caught']} published={int(r['published'])} correct={int(r['correct'])} "
               f"draft_left={'yes' if ds else 'no'} prompt_rule={r.get('prompt_rule')} extra_env={r.get('extra_env')} "
               f"wall={r['wall_s']:.0f}s calls={r['model_calls']} errors={r['model_errors']}")
+    s5 = [r for r in v5 if not plan(r).startswith("smoke")]
+    blocked = [r for r in s5 if r["review_failures"]]
+    wrong_pub = [r for r in s5 if r["published"] and not r["correct"]]
+    print(f"  scored v0.5 runs: {len(s5)}; drafts the review blocked: {sum(r['review_failures'] for r in blocked)} "
+          f"in {len(blocked)} runs; of those runs, re-mapped and published correct: "
+          f"{sum(1 for r in blocked if r['published'] and r['correct'])}, ended NOT DONE: "
+          f"{sum(1 for r in blocked if r.get('done') is False)}; wrong workbooks published: {len(wrong_pub)}")
 
 
 def group_of(r):
