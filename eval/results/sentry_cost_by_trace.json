@@ -1,0 +1,636 @@
+{
+ "read_at": "2026-12-22T08:55Z",
+ "source": "Sentry Events API, dataset=spans, query span.op:gen_ai.chat, statsPeriod=14d, sampling=HIGHEST_ACCURACY, grouped by trace; cost = sum(gen_ai.cost.total_tokens) (Sentry's estimate, USD), tokens = sum(gen_ai.usage.total_tokens), calls = count() of chat spans (failed calls included). Keys: first 12 hex digits of the trace id. Read sorted by trace: paging the same query sorted by -count() repeated one trace and skipped another.",
+ "traces": {
+  "014f2f6c4276": {
+   "calls": 5,
+   "cost": 0.000216,
+   "tokens": 881
+  },
+  "0485a778d4ab": {
+   "calls": 8,
+   "cost": 0.0062923,
+   "tokens": 13641
+  },
+  "0782ba6a22ad": {
+   "calls": 17,
+   "cost": 0.0053176,
+   "tokens": 24175
+  },
+  "0ae47fd24bb1": {
+   "calls": 9,
+   "cost": 0.0060635,
+   "tokens": 13355
+  },
+  "0daddc92d6c1": {
+   "calls": 9,
+   "cost": 0.005908,
+   "tokens": 12624
+  },
+  "0e1fa091f255": {
+   "calls": 8,
+   "cost": 0.0061196,
+   "tokens": 12970
+  },
+  "10d5b2b2c581": {
+   "calls": 8,
+   "cost": 0.0057871,
+   "tokens": 12485
+  },
+  "1116ab9d6be5": {
+   "calls": 8,
+   "cost": 0.0057425,
+   "tokens": 12373
+  },
+  "15b25d9d9f5f": {
+   "calls": 22,
+   "cost": 0.0037272,
+   "tokens": 19033
+  },
+  "181ce5451462": {
+   "calls": 11,
+   "cost": 0.0071517,
+   "tokens": 16271
+  },
+  "1bb023931978": {
+   "calls": 10,
+   "cost": 0.0061082,
+   "tokens": 13064
+  },
+  "1d3781fcc196": {
+   "calls": 8,
+   "cost": 0.0059988,
+   "tokens": 13198
+  },
+  "1def00268b33": {
+   "calls": 9,
+   "cost": 0.0062518,
+   "tokens": 13550
+  },
+  "1e2db3040ca9": {
+   "calls": 7,
+   "cost": 0.0,
+   "tokens": 0
+  },
+  "2099f3c1387e": {
+   "calls": 9,
+   "cost": 0.0057791,
+   "tokens": 12297
+  },
+  "20f682fa79bc": {
+   "calls": 8,
+   "cost": 0.0063678,
+   "tokens": 13680
+  },
+  "243e38d3ac3d": {
+   "calls": 15,
+   "cost": 0.0040474,
+   "tokens": 20852
+  },
+  "2497821f7d7c": {
+   "calls": 8,
+   "cost": 0.006134,
+   "tokens": 12952
+  },
+  "250cc876caa6": {
+   "calls": 9,
+   "cost": 0.0065944,
+   "tokens": 14186
+  },
+  "25d7b50b13b6": {
+   "calls": 23,
+   "cost": 0.0068126,
+   "tokens": 36419
+  },
+  "26dfb92dd094": {
+   "calls": 5,
+   "cost": 0.0,
+   "tokens": 0
+  },
+  "292a1b6ed476": {
+   "calls": 8,
+   "cost": 0.0059443,
+   "tokens": 12855
+  },
+  "29a3c98f513b": {
+   "calls": 11,
+   "cost": 0.004525,
+   "tokens": 20686
+  },
+  "2b7b409c8728": {
+   "calls": 19,
+   "cost": 0.0175584,
+   "tokens": 49609
+  },
+  "2bbf74d8920e": {
+   "calls": 10,
+   "cost": 0.0047648,
+   "tokens": 21810
+  },
+  "2c645187cbc4": {
+   "calls": 16,
+   "cost": 0.0048558,
+   "tokens": 22115
+  },
+  "2cac30cc1512": {
+   "calls": 9,
+   "cost": 0.0060595,
+   "tokens": 13283
+  },
+  "2d72b73f69fc": {
+   "calls": 8,
+   "cost": 0.005808,
+   "tokens": 12584
+  },
+  "2eb46f6472cf": {
+   "calls": 9,
+   "cost": 0.0064098,
+   "tokens": 13776
+  },
+  "30d4342a7d04": {
+   "calls": 8,
+   "cost": 0.0061192,
+   "tokens": 13350
+  },
+  "3186419e7fdb": {
+   "calls": 8,
+   "cost": 0.006421,
+   "tokens": 14004
+  },
+  "333a4cbc2ee8": {
+   "calls": 18,
+   "cost": 0.0041558,
+   "tokens": 19161
+  },
+  "37a5f2335338": {
+   "calls": 11,
+   "cost": 0.0097719,
+   "tokens": 23355
+  },
+  "3adfa4b30696": {
+   "calls": 8,
+   "cost": 0.0055303,
+   "tokens": 11827
+  },
+  "3fcdba748ce8": {
+   "calls": 12,
+   "cost": 0.0077988,
+   "tokens": 19088
+  },
+  "40a390a85869": {
+   "calls": 9,
+   "cost": 0.0059449,
+   "tokens": 13033
+  },
+  "42eaa5345be3": {
+   "calls": 9,
+   "cost": 0.0064507,
+   "tokens": 14015
+  },
+  "438b900b9ab5": {
+   "calls": 13,
+   "cost": 0.0010594,
+   "tokens": 5045
+  },
+  "44ae7f864b8e": {
+   "calls": 8,
+   "cost": 0.0058726,
+   "tokens": 12594
+  },
+  "46d7f4db404a": {
+   "calls": 8,
+   "cost": 0.0060264,
+   "tokens": 12894
+  },
+  "4932d22da208": {
+   "calls": 9,
+   "cost": 0.0058247,
+   "tokens": 12537
+  },
+  "49980a441965": {
+   "calls": 11,
+   "cost": 0.0095066,
+   "tokens": 22566
+  },
+  "4d1a6c1d92ec": {
+   "calls": 12,
+   "cost": 0.0095984,
+   "tokens": 23070
+  },
+  "4d7e3b9b3124": {
+   "calls": 52,
+   "cost": 0.0079806,
+   "tokens": 42422
+  },
+  "4db3eaa0e8de": {
+   "calls": 11,
+   "cost": 0.0063353,
+   "tokens": 13667
+  },
+  "4dc720f56249": {
+   "calls": 8,
+   "cost": 0.0053259,
+   "tokens": 11571
+  },
+  "4e95039b2329": {
+   "calls": 11,
+   "cost": 0.006755,
+   "tokens": 15616
+  },
+  "4ebf6929f8e5": {
+   "calls": 14,
+   "cost": 0.001098,
+   "tokens": 5178
+  },
+  "4f691135ca24": {
+   "calls": 9,
+   "cost": 0.005985,
+   "tokens": 12954
+  },
+  "4f80f1c58dbe": {
+   "calls": 10,
+   "cost": 0.0060204,
+   "tokens": 13248
+  },
+  "5185f4094ce8": {
+   "calls": 3,
+   "cost": 0.0005732,
+   "tokens": 1500
+  },
+  "5227844a517e": {
+   "calls": 9,
+   "cost": 0.0060625,
+   "tokens": 12941
+  },
+  "52fb4c742aac": {
+   "calls": 12,
+   "cost": 0.004134,
+   "tokens": 21164
+  },
+  "56543899ba80": {
+   "calls": 8,
+   "cost": 0.005909,
+   "tokens": 12598
+  },
+  "577f49e6d413": {
+   "calls": 29,
+   "cost": 0.0068248,
+   "tokens": 41462
+  },
+  "57e30ddc8a90": {
+   "calls": 6,
+   "cost": 0.0002238,
+   "tokens": 917
+  },
+  "58b1a81fb9fc": {
+   "calls": 3,
+   "cost": 0.0005394,
+   "tokens": 2389
+  },
+  "5a50d77a7372": {
+   "calls": 1,
+   "cost": 0.0,
+   "tokens": 0
+  },
+  "5b457a2c4edb": {
+   "calls": 9,
+   "cost": 0.0060967,
+   "tokens": 13363
+  },
+  "5b8863ab753e": {
+   "calls": 8,
+   "cost": 0.0064951,
+   "tokens": 14141
+  },
+  "6266ecf27f6d": {
+   "calls": 14,
+   "cost": 0.0034392,
+   "tokens": 19959
+  },
+  "69a688a8cf29": {
+   "calls": 9,
+   "cost": 0.005968,
+   "tokens": 13132
+  },
+  "6fbad86ab789": {
+   "calls": 9,
+   "cost": 0.0057723,
+   "tokens": 12179
+  },
+  "6ff37b1fb15a": {
+   "calls": 5,
+   "cost": 0.0,
+   "tokens": 0
+  },
+  "7163b912b875": {
+   "calls": 8,
+   "cost": 0.0058973,
+   "tokens": 12625
+  },
+  "724b1d2fbb6b": {
+   "calls": 10,
+   "cost": 0.0035846,
+   "tokens": 18704
+  },
+  "72c474964802": {
+   "calls": 9,
+   "cost": 0.0060962,
+   "tokens": 13354
+  },
+  "73f09340a668": {
+   "calls": 8,
+   "cost": 0.0057395,
+   "tokens": 12385
+  },
+  "745885f149ee": {
+   "calls": 17,
+   "cost": 0.0162034,
+   "tokens": 46351
+  },
+  "754d86d42e3c": {
+   "calls": 8,
+   "cost": 0.0061292,
+   "tokens": 13354
+  },
+  "798faa977b41": {
+   "calls": 1,
+   "cost": 0.0,
+   "tokens": 0
+  },
+  "7a5661581a29": {
+   "calls": 8,
+   "cost": 0.0058968,
+   "tokens": 12572
+  },
+  "7f0446c5f8c3": {
+   "calls": 9,
+   "cost": 0.0061292,
+   "tokens": 13420
+  },
+  "8884b55a62e8": {
+   "calls": 8,
+   "cost": 0.0061524,
+   "tokens": 12962
+  },
+  "8c2a980a8f2d": {
+   "calls": 12,
+   "cost": 0.003678,
+   "tokens": 19125
+  },
+  "913369ffe551": {
+   "calls": 2,
+   "cost": 0.0002742,
+   "tokens": 562
+  },
+  "9308afe7a92c": {
+   "calls": 9,
+   "cost": 0.0068285,
+   "tokens": 15069
+  },
+  "949457ab3b51": {
+   "calls": 40,
+   "cost": 0.0069556,
+   "tokens": 37528
+  },
+  "98132ae06a56": {
+   "calls": 8,
+   "cost": 0.00372,
+   "tokens": 17179
+  },
+  "9b507300a843": {
+   "calls": 9,
+   "cost": 0.0060541,
+   "tokens": 13309
+  },
+  "9d868cffd289": {
+   "calls": 9,
+   "cost": 0.00586,
+   "tokens": 12530
+  },
+  "9e22eb1eb480": {
+   "calls": 8,
+   "cost": 0.0055127,
+   "tokens": 11761
+  },
+  "a048fbfaba50": {
+   "calls": 8,
+   "cost": 0.0060321,
+   "tokens": 13023
+  },
+  "a0ab8660188e": {
+   "calls": 13,
+   "cost": 0.009161,
+   "tokens": 22096
+  },
+  "a0fe138576c9": {
+   "calls": 8,
+   "cost": 0.0055692,
+   "tokens": 12184
+  },
+  "a102dd849d56": {
+   "calls": 26,
+   "cost": 0.0086732,
+   "tokens": 47965
+  },
+  "a256bb991a42": {
+   "calls": 17,
+   "cost": 0.004058,
+   "tokens": 18209
+  },
+  "a46adfa2dc57": {
+   "calls": 9,
+   "cost": 0.0060777,
+   "tokens": 13329
+  },
+  "a5fb6565c0f0": {
+   "calls": 6,
+   "cost": 0.0013609,
+   "tokens": 3913
+  },
+  "aeecc48593f9": {
+   "calls": 4,
+   "cost": 0.0007815,
+   "tokens": 2121
+  },
+  "b12f0197f24b": {
+   "calls": 12,
+   "cost": 0.0053012,
+   "tokens": 24199
+  },
+  "b23ffcd04465": {
+   "calls": 9,
+   "cost": 0.0062603,
+   "tokens": 13549
+  },
+  "b2544fd94120": {
+   "calls": 12,
+   "cost": 0.0097923,
+   "tokens": 23379
+  },
+  "b61925bb8696": {
+   "calls": 13,
+   "cost": 0.0040952,
+   "tokens": 21142
+  },
+  "b9f970203642": {
+   "calls": 9,
+   "cost": 0.0060663,
+   "tokens": 13335
+  },
+  "bbefed883f06": {
+   "calls": 14,
+   "cost": 0.0045398,
+   "tokens": 22983
+  },
+  "bc1578117440": {
+   "calls": 8,
+   "cost": 0.0058953,
+   "tokens": 12787
+  },
+  "bd2e842feb7e": {
+   "calls": 8,
+   "cost": 0.005545,
+   "tokens": 11854
+  },
+  "bfb9bb27f162": {
+   "calls": 3,
+   "cost": 0.0002168,
+   "tokens": 883
+  },
+  "c0f42c94b865": {
+   "calls": 11,
+   "cost": 0.0025368,
+   "tokens": 11354
+  },
+  "c1faed031be6": {
+   "calls": 7,
+   "cost": 0.0,
+   "tokens": 0
+  },
+  "c43b498e731e": {
+   "calls": 21,
+   "cost": 0.0041987,
+   "tokens": 8019
+  },
+  "c65390f3f5ce": {
+   "calls": 13,
+   "cost": 0.0027482,
+   "tokens": 12201
+  },
+  "cd0f272799b1": {
+   "calls": 9,
+   "cost": 0.0062991,
+   "tokens": 13693
+  },
+  "cdcb84055d73": {
+   "calls": 13,
+   "cost": 0.0061014,
+   "tokens": 12968
+  },
+  "d2946eeb089d": {
+   "calls": 10,
+   "cost": 0.0058608,
+   "tokens": 13288
+  },
+  "d81745e934b7": {
+   "calls": 8,
+   "cost": 0.0060289,
+   "tokens": 12895
+  },
+  "d8c502026fbe": {
+   "calls": 10,
+   "cost": 0.0056117,
+   "tokens": 12421
+  },
+  "da0cfab91d56": {
+   "calls": 8,
+   "cost": 0.0057087,
+   "tokens": 12011
+  },
+  "e0b25bc7ab82": {
+   "calls": 11,
+   "cost": 0.0097434,
+   "tokens": 23436
+  },
+  "e0c491f8ca87": {
+   "calls": 9,
+   "cost": 0.0063985,
+   "tokens": 13863
+  },
+  "e0e256e5c8f9": {
+   "calls": 8,
+   "cost": 0.0061656,
+   "tokens": 12962
+  },
+  "e528c115c850": {
+   "calls": 8,
+   "cost": 0.006476,
+   "tokens": 14004
+  },
+  "e63cd8bfd27e": {
+   "calls": 8,
+   "cost": 0.0059843,
+   "tokens": 12849
+  },
+  "e66f38cfd668": {
+   "calls": 9,
+   "cost": 0.0063345,
+   "tokens": 13723
+  },
+  "e6a4d9ff34ac": {
+   "calls": 11,
+   "cost": 0.0063584,
+   "tokens": 13722
+  },
+  "e8411169f772": {
+   "calls": 9,
+   "cost": 0.0068354,
+   "tokens": 15356
+  },
+  "e8f5dd4d06c4": {
+   "calls": 8,
+   "cost": 0.0060964,
+   "tokens": 12944
+  },
+  "e9bec2b7a5ab": {
+   "calls": 9,
+   "cost": 0.006408,
+   "tokens": 13770
+  },
+  "eac33f97294c": {
+   "calls": 7,
+   "cost": 0.00369,
+   "tokens": 6272
+  },
+  "ec104c88a007": {
+   "calls": 1,
+   "cost": 0.0,
+   "tokens": 0
+  },
+  "ed553232a292": {
+   "calls": 9,
+   "cost": 0.0061664,
+   "tokens": 13412
+  },
+  "efa82a444f83": {
+   "calls": 8,
+   "cost": 0.0060625,
+   "tokens": 13293
+  },
+  "f3c257f2cac4": {
+   "calls": 13,
+   "cost": 0.0042506,
+   "tokens": 21579
+  },
+  "f5b9c1f07e54": {
+   "calls": 14,
+   "cost": 0.0130194,
+   "tokens": 33520
+  },
+  "fa6b5f1fc558": {
+   "calls": 15,
+   "cost": 0.0011571,
+   "tokens": 3043
+  }
+ }
+}

@@ -193,7 +193,8 @@ COST = os.path.join(ROOT, "eval", "results", "sentry_cost_by_trace.json")
 def cost():
     """Sentry's cost estimate per run, per release x model x set. The input file holds, for every trace with
     gen_ai.chat spans, Sentry's sum(gen_ai.cost.total_tokens) and sum(gen_ai.usage.total_tokens), read through the
-    Events API (dataset=spans, query span.op:gen_ai.chat, sampling=HIGHEST_ACCURACY, grouped by trace). Keys are
+    Events API (dataset=spans, query span.op:gen_ai.chat, sampling=HIGHEST_ACCURACY, grouped and sorted by trace:
+    paging the same query sorted by -count() repeated one trace and skipped another). Keys are
     trace ids or their first 12 hex digits."""
     if not os.path.exists(COST):
         print("no", COST); return
@@ -225,7 +226,7 @@ def results_table(heldout_only=False):
     rows = [r for r in table([r for r in load() if not r["run_name"].startswith("smoke")]) if r["set"] in names]
     order = list(names)
     rows.sort(key=lambda r: (order.index(r["set"]), r["release"], r["model"]))
-    out = ["| Set | Release · model | Runs | Correct workbook | Said \"done\" while wrong | Memo files: income kept | Review fired | Gate refusals |",
+    out = ["| Set | Release · model | Runs | Correct workbook | Said \"done\" while wrong | Memo files: income kept | Review fired | Ended NOT DONE |",
            "|---|---|---|---|---|---|---|---|"]
     for r in rows:
         m = "Gemma 4" if r["model"].startswith("gemma") else "Flash-Lite"
@@ -233,9 +234,12 @@ def results_table(heldout_only=False):
         correct = f"{r['correct_workbook']}" + (f" ({r['of_which_crashed_after']} before a crash)" if r["of_which_crashed_after"] else "")
         memo = f"{r['memo_income_kept']} / {r['memo_workbooks']}" if r["memo_workbooks"] else ("no workbook" if r["memo_runs"] else "n/a")
         rev = str(r["review_fired"]) if r["release"] >= "0.4" else "n/a"
-        gate = str(r["gate_refusals"]) if r["release"] >= "0.5" else "n/a"
-        out.append(f"| {names[r['set']]} | v{r['release']} · {m} | {runs} | {correct} | {r['false_finish']} | {memo} | {rev} | {gate} |")
+        nd = str(r["not_done"]) if r["release"] >= "0.5" else "n/a"
+        out.append(f"| {names[r['set']]} | v{r['release']} · {m} | {runs} | {correct} | {r['false_finish']} | {memo} | {rev} | {nd} |")
+
     print("\n".join(out))
+    print(f"\ngate refusals (answers before a passing verify), v0.5 runs in this table: "
+          f"{sum(r['gate_refusals'] for r in rows if r['release'] >= '0.5')}")
 
 
 if __name__ == "__main__":

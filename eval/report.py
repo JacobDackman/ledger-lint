@@ -121,6 +121,7 @@ def table(runs):
             "review_fired": sum(r["review_failures"] > 0 for r in rs),
             "review_then_fixed": sum(r["review_then_fixed"] for r in rs),
             "gate_refusals": sum(r.get("gate_refusals") or 0 for r in rs),
+            "not_done": sum(r["finished"] and r.get("done") is False for r in rs),  # v0.5: no verified answer, nothing published
             "tripwire_runs": sum(r["tripwire_hits"] > 0 for r in rs),
         })
     return rows

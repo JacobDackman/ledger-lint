@@ -29,3 +29,7 @@ no agent span in Sentry: holdout2r-v0.4-h203i2-gemma-r4 (trace 798faa977b414d2db
 after 29 s). Its first chat span, one backoff span and one retried-503 warning arrived; its invoke_agent span and the
 crash did not. Run-level attributes (ledger.steps, ledger.retries, ledger.tool_errors) are written when a run ends
 normally, so crashed runs add to Sentry's run count but not to the dashboard columns built from those attributes.
+
+2026-12-22 ~08:01Z  first start of the Flash-Lite queue (holdout3 flashlite, ablation5fl, dev5, holdout2fl): a quoting bug
+                    in my shell loop passed every plan name to one run_matrix call, which matched no case and exited
+                    without starting a run. Fixed and restarted at 08:03Z; all 29 Flash-Lite runs are in the results.
