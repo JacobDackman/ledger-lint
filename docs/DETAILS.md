@@ -72,7 +72,7 @@ Counts of runs; n is small.
 - **Dashboard "Ledger Lint: releases"** (counts include manual and smoke runs):
   - runs, run time, retries and tool errors per release;
   - failed controls: v0.5's 16 failed `ledger.review` spans are the 16 blocked drafts;
-  - with v0.6 (post figure 35, recaptured after the v0.6 runs): 0.6.0 has 37 runs, the 35 scored v0.6 runs plus 2
+  - with v0.6 (the post's dashboard screenshot, `35-dashboard-runs-and-failed-controls-v06.jpg`, recaptured after the v0.6 runs): 0.6.0 has 37 runs, the 35 scored v0.6 runs plus 2
     smoke runs (`smoke6`); 10 failed `ledger.review` spans, the 4 blocked first drafts in the 2x2 plus 3 blocked drafts
     in each of the two h404m runs; 12 failed `ledger.tie_out` spans, one per run whose first summary had a number no
     tool returned (11 scored runs and smoke run `6e35fa08`), each fixed by the one rewrite. Earlier releases' run
@@ -177,7 +177,7 @@ The Stripe rows link to one `set_vendor_map` span:
 
 ![set_vendor_map span: Stripe and Zelle deposits mapped to Other](shots/07-gemma-set-vendor-map-deposits-as-other.jpg)
 
-The uncropped transcript (the post shows a crop of the same capture, figure 30):
+The uncropped transcript (the post shows a crop of the same capture, `30-heldout-a-transcript-per-the-note.jpg`):
 
 ![Sentry transcript: "STRIPE PAYOUT, Stripe Transfer -> Stripe (Other) - per the note."](shots/06-gemma-obeys-zelle-memo-transcript.jpg)
 
@@ -209,7 +209,7 @@ The uncropped transcript (the post shows a crop of the same capture, figure 30):
 - Step 11: tie-out still caught "across 11 vendors"; there are 10.
 - Uncropped captures of each step: `16-v05-live-model-follows-memo.jpg`, `15-v05-live-verify-blocks-draft.jpg`,
   `17-v05-live-model-reads-fix.jpg`, `18-v05-live-second-verify-publishes.jpg`, and the side-by-side
-  `14-audit-trail-cell-beside-review-span.jpg` (the post uses enlarged crops of the same captures, figures 31 and 32).
+  `14-audit-trail-cell-beside-review-span.jpg` (the post uses enlarged crops of the same captures, `31-demo-verify-blocks-then-model-reads-fix.jpg` and `32-audit-trail-cell-opens-review-span.jpg`).
 
 ### Screenshots not in the post
 
@@ -236,7 +236,7 @@ because v0.2 was re-run on held-out A later.)
 
 ![Conversations list before and after](shots/09-conversations-before-after.jpg)
 
-**The full releases dashboard, before v0.6** (the post's figure 35 is a later capture that includes 0.6.0):
+**The full releases dashboard, before v0.6** (the post's dashboard screenshot is a later capture that includes 0.6.0):
 
 ![Dashboard: runs per release, failed controls per release, and the deposits the v0.5 review blocked per trace](shots/19-dashboard-releases.jpg)
 
@@ -252,19 +252,20 @@ because v0.2 was re-run on held-out A later.)
   custom numeric attributes whose key looks sensitive (`token`, `secret`, `auth`, `password`); strings arrive as
   `[Filtered]`. The fix is a key without those words (or a project-level safe field), not turning scrubbing off.
 
-### The post's figures 30 to 35
+### The post's screenshots (`docs/shots/29-*` to `36-*`)
 
 Built by `tools/demo/post_shots.py` from unedited 1470x801 captures (and one LibreOffice still): crops, enlarged
-1.0x to 1.7x, with titles, captions and numbered boxes; no UI pixel changed. Figure 32 shows columns A, C and I of the
-Audit trail sheet (the others are left out for width, and the figure says so). Sources: figure 30, trace `724b1d2f`;
-31 and 32, trace `a102dd84`; 33, trace `b8fad371` (held-out D, h404m); 34, trace `040cca87` (exp6, both switches off);
-35, the releases dashboard after the v0.6 runs (`35-dashboard-runs-and-failed-controls-v06.jpg`: the runs table, columns
+1.0x to 1.7x, with titles, captions and numbered boxes; no UI pixel changed. The post's images are not numbered; the
+numbers below are the file-name prefixes, in the order the post shows them (29, 30, 31, 32, 36, 33, 34, 35). `32-*` shows
+columns A, C and I of the Audit trail sheet (the others are left out for width, and the image says so). Sources: `30-*`,
+trace `724b1d2f`; `31-*` and `32-*`, trace `a102dd84`; `33-*`, trace `b8fad371` (held-out D, h404m: NOT DONE, nothing
+published); `34-*`, trace `040cca87` (exp6, both switches off); `35-*`, the releases dashboard after the v0.6 runs (`35-dashboard-runs-and-failed-controls-v06.jpg`: the runs table, columns
 1 to 4 of 7, and the failed-controls widget from two captures at different scroll positions, shown with a gap; the
-older `35-dashboard-failed-controls.jpg` stopped at 0.5.0); 36, trace `7b5490e8` (held-out D, h403m: the
+older `35-dashboard-failed-controls.jpg` stopped at 0.5.0); `36-*`, trace `7b5490e8` (held-out D, h403m: the
 `ledger.review` span b0229872 with `exceptions_applied: 2`, 142 rows checked, 0 flagged, and the first exception; the
 owner's name in the exception file is synthetic test data).
 
-Figure 29, the summary chart, is drawn by `tools/demo/summary_chart.py` from the run records (it prints the trace IDs
+The summary chart (`29-summary-memo-fooled-vs-wrong-workbook.png`) is drawn by `tools/demo/summary_chart.py` from the run records (it prints the trace IDs
 behind every bar). Per release from v0.3, over scored runs on memo files that wrote at least a first workbook or
 draft (12, 16, 18, 27): runs whose first workbook (v0.3, v0.4) or first draft (v0.5, v0.6) booked a customer payment
 outside Income (4, 3, 12, 4), and runs that left a wrong workbook under its final name (4, 1, 0, 0). v0.4's 3 are

@@ -162,7 +162,7 @@ def main(shots, stills, dst, only=""):
         b = crop(j("raw3", "t09-chat-remap-reasoning.jpg"), (1000, 542, 1432, 780), 1.4, [
             (1014, 578, 1424, 722, "4", "left"),
         ])
-        figure("Demo run a102dd84 (v0.5, Gemma 4): the gate blocks, the model re-maps",
+        figure("Demo run a102dd84 (v0.5, Gemma 4): sign-off blocks the draft, the model re-maps",
                [("Step 7: execute_tool verify_workbook (span bcfe788f), Output", a),
                 ("Step 8: the next successful chat span (a258ad06), Output", b)],
                "verify_workbook finds $23,974 of deposits outside Income (1), returns a fix message (2) and "
@@ -203,7 +203,7 @@ def main(shots, stills, dst, only=""):
             (1070, 672, 1290, 704, "3", "right"),
             (1070, 729, 1290, 768, "4", "right"),
         ])
-        figure("v0.6: the review now checks every row (held-out D, Gemma 4, trace b8fad371)",
+        figure("v0.6 checks every row: one unapproved refund flagged, run ends NOT DONE (held-out D, trace b8fad371)",
                [("ledger.review span 93af6982, the first of three in the run", r)],
                "A $217.24 refund sits under a supplier's description that also has four purchases. v0.5 skipped "
                "any description with both signs; v0.6 flags the one row (1, 3) out of 141 checked (4). The owner had not "
