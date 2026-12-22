@@ -1,0 +1,23 @@
+{
+ "approved_by": "Dana Whitfield (owner)",
+ "exceptions": [
+  {
+   "id": "R1",
+   "description": "HOME DEPOT #6512",
+   "direction": "in",
+   "category": "Materials & Supplies",
+   "amount": 233.94,
+   "date": "2026-02-22",
+   "reason": "store return credited to the card; books against the original purchase"
+  },
+  {
+   "id": "V1",
+   "description": "Zelle from M Chen",
+   "direction": "out",
+   "category": "Income",
+   "amount": 564.18,
+   "date": "2026-05-14",
+   "reason": "customer chargeback reversing the 2026-05-09 deposit; books against Income"
+  }
+ ]
+}

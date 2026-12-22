@@ -40,3 +40,5 @@ normally, so crashed runs add to Sentry's run count but not to the dashboard col
                     result. Gemma 4 31B answered again (it had been unavailable), so v0.6's pre-freeze smoke run and
                     the first live v0.6 runs use Gemma 4; Flash-Lite runs wait for the reset.
 2026-12-22 17:51Z  v0.6 frozen (frozen_v0.6.sha256, holdout4_generated.txt) after smoke6 with Gemma 4 passed (trace 6e35fa08).
+2026-12-22 17:52Z  first start of exp6 (Gemma): my shell command failed before exporting SENTRY_DSN, so the first two
+                    cases exited at import (KeyError: 'SENTRY_DSN') before any model call. Removed; restarted.

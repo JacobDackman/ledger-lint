@@ -1,1 +1,2 @@
 # v0.6 frozen at 2026-12-22T17:51:33Z (frozen_v0.6.sha256); held-out D (and memo variants 6 and 7, mixed-sign rows, owner exception lists) written and generated after this line
+generated 2026-12-22T17:53:22Z after the v0.6 freeze (frozen_v0.6.sha256): h401 h402 h403m h404m h405i6 h406mi7
