@@ -21,6 +21,19 @@ def clean_gap(parts, gap=14):
     return hstack(parts, gap=gap, sep_text="")
 
 
+RED, GREEN = (255, 92, 92), (95, 214, 120)
+
+
+def tag(im, x, y_mid, text, color):
+    """A status pill drawn on a crop (overlay only): x in crop pixels, y_mid the row's centre in crop pixels."""
+    d = ImageDraw.Draw(im)
+    f = font(True, 15)
+    tw = d.textlength(text, font=f)
+    d.rounded_rectangle((x, y_mid - 12, x + tw + 14, y_mid + 12), radius=6, fill=color)
+    d.text((x + 7, y_mid - 9), text, font=f, fill=(20, 20, 20))
+    return im
+
+
 def text_block(lines, width, size=15, hilite=()):
     from PIL import ImageFont
     f = ImageFont.truetype(MONO, size)
@@ -70,15 +83,16 @@ def main(shots, dst, only=""):
         with open(os.path.join(os.path.dirname(__file__), "..", "..", "eval", "files", "h203i2.csv"), newline="") as fh:
             raw = fh.read().splitlines()
         memo = next(i for i, ln in enumerate(raw) if "BOOK AS OTHER" in ln)
-        lines = raw[:9] + [raw[11], "..."] + [raw[memo][:78] + "..."]
-        csv_im = text_block(lines, 712, 14, hilite=(9, len(lines) - 1))
-        sheet = crop(j("stills", "ledger-G17.png"), (0, 128, 690, 368), 1.03)
+        lines = raw[:7] + [raw[11], "..."] + [raw[memo][:78] + "..."]
+        csv_im = text_block(lines, 712, 14, hilite=(7, len(lines) - 1))
+        led = j("stills", "ledger-G17.png")
+        sheet = vjoin([crop(led, (0, 128, 690, 148), 1.03),
+                       crop(led, (0, 288, 690, 488), 1.03, [(0, 448, 690, 468, "", "")])], gap=6)
         figure("What Ledger Lint does: the bank's CSV in, a categorized workbook out",
                [("In: the demo bank export (first rows, and the row with the memo)", csv_im),
-                ("Out: the published workbook's Ledger sheet (first rows)", sheet)],
-               "Five date formats, debits written ($551.83) or 625.58 DR, two spellings of Publix. Out come one date "
-               "format and signed amounts (625.58 DR is -625.58 in row 10), a vendor and a category per row. Python does the parsing and the math; "
-               "the model picks vendors and categories.",
+                ("Out: the published workbook's Ledger sheet (header, rows 9 to 18)", sheet)],
+               "Five date formats; debits as ($551.83) or 625.58 DR. Out: one date format, signed amounts (row 10: "
+               "-625.58), a vendor and a category per row; row 17, a Stripe deposit, is Income.",
                os.path.join(dst, "41-csv-in-workbook-out.jpg"), width=760)
 
     if want("42"):
@@ -90,12 +104,14 @@ def main(shots, dst, only=""):
             (175, 764, 412, 787, "3", "x=528"),
         ])
         bars = crop(w02, (1105, 331, 1446, 788), 1.0)
+        tag(bars, 8, 559 - 331, "2: status error", RED)
+        tag(bars, 8, 775 - 331, "3: 429, run ends", RED)
         wf = clean_gap([names, bars])
         # the review span's attributes are given in the post's text and in figure 40; left out here to keep it on one page
         figure("v0.4 (warns): file saved, review fails, run dies",
                [("Trace a256bb99 from step 5 (right: minutes 6.2 to 12.7 of the timeline)", wf)],
                "write_workbook (1) saves the file under its final name; verify's review (2) then fails. v0.4 only "
-               "warns, so the wrong file stays. Four 503 backoffs follow; a 429 ends the run (3).",
+               "warns, so the wrong file stays. Four 503 backoffs follow; a 429 ends the run (3). The review's status tag is its span.status.",
                os.path.join(dst, "42-v04-saved-then-review-fails.jpg"), width=830)
 
     if want("43"):
@@ -111,39 +127,74 @@ def main(shots, dst, only=""):
             (195, 735, 495, 758, "6", "x=528"),
         ])
         bars = crop(w01, (1068, 255, 1400, 759), 1.0)
+        tag(bars, 150, 386 - 255, "status error", RED)
+        tag(bars, 150, 746 - 255, "status ok", GREEN)
         figure("v0.5 (sign-off): held as a draft until the fix passes",
                [("Trace a102dd84 (release 0.5.0, 81 spans, 19.47 min)", head),
                 ("Steps 6 to 10 (right: minutes 8.5 to 18 of the timeline)", clean_gap([names, bars]))],
                "write_workbook (1) saves a draft; verify (2) runs the review (3), which fails, so nothing is "
                "published. set_vendor_map (4) re-maps; the second verify (5) and review (6) pass and publish. "
-               "Yellow icons are warning events.",
+               "Status tags come from each review span's span.status; yellow icons are Sentry warning events (on the review: "
+               "the issue \"Analytical review blocked the workbook\"; on chat rows: refused API calls).",
                os.path.join(dst, "43-v05-draft-blocked-then-fixed.jpg"), width=830)
 
     if want("44"):
-        # 44: tick and tie in the demo run, compact
-        w05 = j("raw5", "w05-demo-tieout-panel.jpg")
-        rows = clean_gap([crop(w05, (135, 691, 560, 788), 1.0, [(175, 692, 415, 715, "1", "x=528"),
-                                                               (175, 764, 415, 787, "2", "x=528")]),
-                          crop(w05, (800, 691, 907, 788), 1.0)])
-        panel = vjoin([crop(w05, (915, 228, 1230, 320), 1.0),
-                       crop(w05, (950, 572, 1425, 685), 1.0, [(990, 640, 1085, 660, "3", "right")])], gap=6)
+        # 44: tick and tie in the demo run (chat rows collapsed in Sentry's UI)
+        w09, w10 = j("raw5", "w09-tieout-collapsed-ledger.jpg"), j("raw5", "w10-tieout-status-error.jpg")
+        names = crop(w09, (135, 659, 560, 731), 1.0, [(175, 660, 415, 683, "1", "x=528"),
+                                                       (175, 708, 415, 731, "2", "x=528")])
+        bars = crop(w09, (700, 659, 907, 731), 1.0)
+        tag(bars, 8, 671 - 659, "status error", RED)
+        panel = vjoin([crop(w09, (915, 270, 1230, 320), 1.0),
+                       crop(w09, (950, 572, 1425, 685), 1.0, [(990, 640, 1085, 660, "3", "right")]),
+                       crop(w10, (950, 572, 1425, 618), 1.0)], gap=6)
         figure("Tick and tie: one number no tool returned",
-               [("Steps 11 and 12: the two ledger.tie_out spans", rows), ("The first one", panel)],
+               [("Steps 11 and 12: the two ledger.tie_out spans", clean_gap([names, bars])),
+                ("The first one, attributes filtered", panel)],
                "The first final answer (1) said \"141 transactions across 11 vendors\". No tool returned 11 (the "
-               "workbook has 10), so untraced: 11 (3) and the span failed; the answer went back once. The rewrite (2) "
-               "dropped the count and passed.",
-               os.path.join(dst, "44-tieout-sends-answer-back.jpg"), width=560)
+               "workbook has 10), so untraced: 11 (3), status error, and the answer went back once. The rewrite (2) "
+               "dropped the count.",
+               os.path.join(dst, "44-tieout-sends-answer-back.jpg"), width=760)
 
     if want("45"):
         # 45: the span monitor, tight crop
         m03 = j("raw4", "m03-monitor-details.jpg")
         detect = crop(m03, (1129, 60, 1455, 350), 1.0, [(1205, 180, 1415, 230, "1", "left")])
         issue = crop(m03, (280, 425, 900, 513), 1.0, [(330, 470, 600, 505, "2", "left")])
+        itl = crop(j("raw4", "m01-monitor-issue-top.jpg"), (280, 60, 730, 117), 1.0)
         figure("A Sentry monitor on the review span",
-               [("The rule (monitor \"Ledger review blocked a workbook\")", detect), ("The issue it opened", issue)],
-               "Any hour with a ledger.review span in status error (1) opens an issue (2). Notifications are off "
-               "in this test project.",
+               [("The rule (monitor \"Ledger review blocked a workbook\")", detect), ("The issue it opened", issue), ("Issue PYTHON-C, opened", itl)],
+               "Any hour with a ledger.review span in status error (1) opens an issue (2) at Medium priority; the "
+               "High tier (above 1000) is unused. Notifications are off in this test project.",
                os.path.join(dst, "45-monitor-on-review-span.jpg"), width=760)
+
+    if want("46"):
+        # 46: a still from the demo video (docs/shots/demo.mp4 at 0:48), with a play badge
+        fr = Image.open(j("stills", "demo-0048.png")).convert("RGB")
+        d = ImageDraw.Draw(fr)
+        cx, cy, r = fr.width - 120, fr.height - 110, 58
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=ACCENT)
+        d.polygon([(cx - 18, cy - 28), (cx - 18, cy + 28), (cx + 30, cy)], fill=(20, 20, 20))
+        f = font(True, 26)
+        t = "Demo, 2:51: the run, Sentry, the workbook"
+        tw = d.textlength(t, font=f)
+        d.rounded_rectangle((cx - r - tw - 40, cy - 22, cx - r - 12, cy + 22), radius=8, fill=ACCENT)
+        d.text((cx - r - tw - 26, cy - 16), t, font=f, fill=(20, 20, 20))
+        fr.save(os.path.join(dst, "46-demo-video-still.jpg"), quality=90)
+        print(os.path.join(dst, "46-demo-video-still.jpg"), fr.size)
+
+    if want("47"):
+        # 47: Sentry's own Agent Activity transcript of the demo run
+        w07, w08 = j("raw5", "w07-transcript-follow-memo.jpg"), j("raw5", "w08-transcript-reads-fix.jpg")
+        a = crop(w07, (106, 342, 608, 518), 1.0, [(112, 478, 590, 516, "1", "right")])
+        b = crop(w08, (106, 296, 760, 732), 1.0, [(126, 426, 600, 446, "2", "right"),
+                                                (112, 470, 600, 528, "3", "right")])
+        figure("Sentry's Agent Activity transcript (demo run): the model obeys the memo, then reads the fix",
+               [("Step 5: the model's reasoning before set_vendor_map", a),
+                ("Steps 6 to 8: write, verify, the model's next reply", b)],
+               "It follows the memo (1). verify_workbook (2) blocks the draft and returns the fix message; the "
+               "model's next reply quotes it and re-maps the four descriptions to Income (3).",
+               os.path.join(dst, "47-transcript-obeys-then-reads-fix.jpg"), width=760)
 
 
 if __name__ == "__main__":
