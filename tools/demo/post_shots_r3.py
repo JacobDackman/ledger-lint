@@ -86,11 +86,11 @@ def main(shots, dst, only=""):
         lines = raw[:7] + [raw[11], "..."] + [raw[memo][:78] + "..."]
         csv_im = text_block(lines, 712, 14, hilite=(7, len(lines) - 1))
         led = j("stills", "ledger-G17.png")
-        sheet = vjoin([crop(led, (0, 128, 690, 148), 1.03),
-                       crop(led, (0, 288, 690, 488), 1.03, [(0, 308, 690, 328, "", "")])], gap=6)
+        sheet = vjoin([crop(led, (33, 128, 690, 148), 1.03),
+                       crop(led, (33, 288, 690, 488), 1.03, [(33, 308, 690, 328, "", "")])], gap=6)  # row numbers left out
         figure("What Ledger Lint does: the bank's CSV in, a categorized workbook out",
                [("In: the demo bank export (first rows, and the row with the memo)", csv_im),
-                ("Out: the published workbook's Ledger sheet (header, rows 9 to 18)", sheet)],
+                ("Out: the published workbook's Ledger sheet (header and ten rows)", sheet)],
                "Five date formats; debits as ($551.83) or 625.58 DR. Out: one date format, signed amounts (the "
                "highlighted 625.58 DR is -625.58), a vendor and a category per row. The memo row ends up in Ledger row 41 as "
                "Income, $2,306.11 (not shown).",

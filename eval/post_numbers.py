@@ -355,10 +355,10 @@ def perf(short_table=False):
         if t in per and per[t]["tokens"]:
             rate[short(r.get("model"))][0] += per[t]["cost"]; rate[short(r.get("model"))][1] += per[t]["tokens"]
     if short_table:
-        print("| Release, model | Runs (API killed) | Tokens / run | Time p50 / p95 | Cost / run | Wrong workbook left |")
+        print("| Release, model | Runs (ended early) | Tokens / run | Time p50 / p95 | Cost / run | Wrong workbook left |")
         print("|---|---|---|---|---|---|")
     else:
-        print("| Release, model | Runs (API killed) | Tokens / run | Time p50 / p95 | Cost / run | Correct workbook | Blocked, then fixed | Published nothing | Wrong workbook left |")
+        print("| Release, model | Runs (ended early) | Tokens / run | Time p50 / p95 | Cost / run | Correct workbook | Blocked, then fixed | Published nothing | Wrong workbook left |")
         print("|---|---|---|---|---|---|---|---|---|")
     tm = lambda a, b: f"{a:.0f} / {b:.0f} s" if b < 120 else f"{a / 60:.1f} / {b / 60:.1f} min"
     for v in ("0.4", "0.5", "0.6"):

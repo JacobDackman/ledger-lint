@@ -91,9 +91,9 @@ generated files, including the v0.6 experiment and held-out D, plus 7 smoke runs
 
 ## Performance: full table
 
-Every scored run of v0.4 to v0.6 (`python eval/post_numbers.py --perf`; the post shows `--perf --short`). "Runs (API killed)": attempted runs, and in brackets those the API ended before they finished. Tokens and times are over finished runs. Cost is Sentry's own estimate per trace (*: v0.6 runs priced at the same model's Sentry rate per token, because the estimate was read before they ran). "Correct workbook" counts workbooks that match the answer key (some saved before the API killed the run). "n/a": v0.4's review only warned. v0.6's "Published nothing" includes 4 correct blocks on a file with a refund the owner hadn't approved, where no workbook should pass.
+Every scored run of v0.4 to v0.6 (`python eval/post_numbers.py --perf`; the post shows `--perf --short`). "Runs (ended early)": attempted runs, and in brackets those that ended before finishing: API failures, except one v0.5 Gemma run (`4d7e3b9b`) stopped by the harness timeout after it had published a correct workbook. Tokens and times are over finished runs. Cost is Sentry's own estimate per trace (*: v0.6 runs priced at the same model's Sentry rate per token, because the estimate was read before they ran). "Correct workbook" counts workbooks that match the answer key (some saved before the API killed the run). "n/a": v0.4's review only warned. v0.6's "Published nothing" includes 4 correct blocks on a file with a refund the owner hadn't approved, where no workbook should pass.
 
-| Release, model | Runs (API killed) | Tokens / run | Time p50 / p95 | Cost / run | Correct workbook | Blocked, then fixed | Published nothing | Wrong workbook left |
+| Release, model | Runs (ended early) | Tokens / run | Time p50 / p95 | Cost / run | Correct workbook | Blocked, then fixed | Published nothing | Wrong workbook left |
 |---|---|---|---|---|---|---|---|---|
 | v0.4 Flash-Lite | 15 (0) | 14,774 | 31 / 58 s | $0.0067 | 15 | n/a | 0 | 0 |
 | v0.4 Gemma 4 | 14 (7) | 22,145 | 6.1 / 11.4 min | $0.0046 | 9 | n/a | 0 | 1 |
