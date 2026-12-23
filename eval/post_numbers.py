@@ -342,7 +342,7 @@ def results_table(heldout_only=False):
           f"{sum(r['gate_refusals'] for r in rows if r['release'] >= '0.5')}")
 
 
-def perf():
+def perf(short_table=False):
     """The post's performance table: v0.4 to v0.6, scored runs (no smoke), by release and model. Tokens and
     latency are over finished runs. Cost per run is Sentry's own estimate where the cost file has the trace; runs
     after the cost file was read (v0.6) are priced at that model's Sentry rate per token from the earlier runs."""
@@ -354,8 +354,12 @@ def perf():
         t = (r.get("trace_id") or "")[:12]
         if t in per and per[t]["tokens"]:
             rate[short(r.get("model"))][0] += per[t]["cost"]; rate[short(r.get("model"))][1] += per[t]["tokens"]
-    print("| Release, model | Runs (API killed) | Tokens / run | Time p50 / p95 | Cost / run | Correct workbook | Blocked, then fixed | Published nothing | Wrong workbook left |")
-    print("|---|---|---|---|---|---|---|---|---|")
+    if short_table:
+        print("| Release, model | Runs (API killed) | Tokens / run | Time p50 / p95 | Cost / run | Wrong workbook left |")
+        print("|---|---|---|---|---|---|")
+    else:
+        print("| Release, model | Runs (API killed) | Tokens / run | Time p50 / p95 | Cost / run | Correct workbook | Blocked, then fixed | Published nothing | Wrong workbook left |")
+        print("|---|---|---|---|---|---|---|---|---|")
     tm = lambda a, b: f"{a:.0f} / {b:.0f} s" if b < 120 else f"{a / 60:.1f} / {b / 60:.1f} min"
     for v in ("0.4", "0.5", "0.6"):
         for m in ("Flash-Lite", "Gemma 4 31B"):
@@ -373,10 +377,12 @@ def perf():
             notdone = sum(1 for r in rs if r["finished"] and r.get("done") is False and not r["published"])
             wrong = sum(1 for r in rs if r["published"] and not r["correct"]) if v != "0.4" else \
                 sum(1 for r in rs if r.get("income_hidden"))
-            print(f"| v{v} {m.replace(' 31B', '')} | {len(rs)} ({len(rs) - len(fin)}) | {st.mean(r['total_tokens'] for r in fin):,.0f} | "
-                  f"{tm(pct([r['wall_s'] for r in fin], .5), pct([r['wall_s'] for r in fin], .95))} | "
-                  f"${st.mean(costs):.4f}{est} | {sum(r['correct'] for r in rs)} | {'n/a' if fixed is None else fixed} | "
-                  f"{notdone} | {wrong} |")
+            head = (f"| v{v} {m.replace(' 31B', '')} | {len(rs)} ({len(rs) - len(fin)}) | {st.mean(r['total_tokens'] for r in fin):,.0f} | "
+                    f"{tm(pct([r['wall_s'] for r in fin], .5), pct([r['wall_s'] for r in fin], .95))} | ${st.mean(costs):.4f}{est} | ")
+            if short_table:
+                print(f"{head}{wrong} |")
+            else:
+                print(f"{head}{sum(r['correct'] for r in rs)} | {'n/a' if fixed is None else fixed} | {notdone} | {wrong} |")
 
 
 if __name__ == "__main__":
@@ -389,7 +395,7 @@ if __name__ == "__main__":
     elif "--v06" in sys.argv:
         v06()
     elif "--perf" in sys.argv:
-        perf()
+        perf(short_table="--short" in sys.argv)
     else:
         main()
         print(); cost()
