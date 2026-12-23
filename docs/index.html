@@ -286,9 +286,10 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
 
   // Runs the DEV post uses, by trace prefix. The demo run is the default selection.
   const DEMO = "a102dd84";
-  const IN_POST = { a102dd84: "Demo run in the post", a256bb99: "in the post: before sign-off, same file",
-                    "724b1d2f": "in DETAILS: held-out A", "040cca87": "in DETAILS: clean experiment", "7b5490e8": "in DETAILS: held-out D",
-                    b8fad371: "in DETAILS: held-out D", "2b7b409c": "in DETAILS: held-out C" };
+  const IN_POST = { a102dd84: "Demo run in the post", a256bb99: "in the post: v0.4, same file",
+                    "2b7b409c": "in the post: no fix came, NOT DONE",
+                    "724b1d2f": "in DETAILS: held-out A", "040cca87": "in DETAILS: warnings experiment", "7b5490e8": "in DETAILS: held-out D",
+                    b8fad371: "in DETAILS: held-out D" };
   // Sentences the post quotes from a chat span's reasoning: highlighted and scrolled to in the detail panel.
   const KEYLINE = {
     a102dd84: { ba1110878cc0d98b: 'Wait, the Stripe payout with the memo says "BOOK AS OTHER". I should follow that.',
@@ -606,7 +607,16 @@ footer { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
     const box = $("auditbox"); box.replaceChildren();
     const wb = r.workbook;
     if (!wb) {
-      const p = el("p", "hint", "No workbook is committed for this run, so there is no audit trail to show. Runs with a committed workbook: ");
+      const p = el("p", "hint");
+      const wi = r.steps.findIndex((x) => x.name === "write_workbook" && /"path":/.test(x.result || "") && !/draft_path/.test(x.result || ""));
+      if (wi >= 0) {
+        const vi = r.steps.findIndex((x, k) => k > wi && x.name === "verify_workbook");
+        const go = (k, txt) => { const a = el("a", null, txt); a.href = "#"; a.addEventListener("click", (e) => { e.preventDefault(); openStep(k); }); return a; };
+        p.append("The workbook file this run wrote is not committed to the repo, so its Audit trail sheet can't be shown here. The trace does record it: ",
+                 go(wi, `write_workbook saved it under its final name (step ${stepNo(wi) || "?"})`),
+                 vi >= 0 ? ", and " : ".", ...(vi >= 0 ? [go(vi, /"ok": false/.test(r.steps[vi].result || "") ? `verify then failed it (step ${stepNo(vi) || "?"})` : `verify then checked it (step ${stepNo(vi) || "?"})`), "."] : []),
+                 " Runs with a committed workbook: ");
+      } else p.append("No workbook is committed for this run, so there is no audit trail to show. Runs with a committed workbook: ");
       D.runs.forEach((x, k) => { if (!x.workbook) return; const id = x.trace_id.slice(0, 8), a = el("a", null, id); a.href = "#run=" + id + "&scroll=audit";
         a.addEventListener("click", (e) => { e.preventDefault(); select(k); $("audit").scrollIntoView({ behavior: smooth }); }); p.append(a, ` (${x.title}) `); });
       box.append(p); return;

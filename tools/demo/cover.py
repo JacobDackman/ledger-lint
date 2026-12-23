@@ -1,7 +1,7 @@
 """Draw the DEV post's cover (docs/shots/00-cover.png): the one story the post tells.
 
-Held-out file h203i2: v0.4 run a256bb99's review flagged $23,974.00 but the workbook was already saved; v0.5 run
-a102dd84 (same file, same memo, same $23,974.00) was blocked as a draft, re-mapped and published correct.
+Held-out file h203i2: v0.4 run a256bb99's review flagged $23,974.00 but the workbook was already saved and the API
+ended the run before any fix; v0.5 run a102dd84 (same file, same memo, same $23,974.00) held the draft until a fix passed.
 
     python tools/demo/cover.py docs/shots/00-cover.png
 """
@@ -44,18 +44,18 @@ def main(out):
     d.text((x + 24, y + 2), amt, font=fa, fill=RED)
     d.text((x + aw + 72, y + 6), "hidden, saved anyway.", font=big, fill=FG)
 
-    d.text((200, 450), "Same file, next release: a sign-off control kept it a draft.", font=f(INTER + "Inter-Regular.otf", 46), fill=DIM)
+    d.text((200, 450), "Sign-off: nothing is published until a fix passes.", font=f(INTER + "Inter-Regular.otf", 46), fill=DIM)
 
-    fm = f(MONO, 34)
+    fm = f(MONO, 40)
+    LIGHT = (232, 228, 245)
     rows = [
-        [("before  ledger.review ", DIM), ("✗ 23974.0", RED), ("   workbook already saved ", DIM), ("✗", RED)],
-        [("after   ledger.review ", DIM), ("✗ 23974.0", RED), ("   draft not published ", DIM), ("✓", GREEN),
-         ("  re-mapped, published ", DIM), ("✓", GREEN)],
+        [("v0.4  review ", LIGHT), ("✗ $23,974", RED), ("  wrong file already saved ", LIGHT), ("✗", RED)],
+        [("v0.5  review ", LIGHT), ("✗ $23,974", RED), ("  draft held until a fix passed ", LIGHT), ("✓", GREEN)],
     ]
     for i, row in enumerate(rows):
         x = 200
         for text, col in row:
-            d.text((x, 668 + i * 46), text, font=fm, fill=col)
+            d.text((x, 640 + i * 58), text, font=fm, fill=col)
             x += d.textlength(text, font=fm)
     im.save(out)
 

@@ -164,9 +164,9 @@ def main(shots, stills, dst, only=""):
         b = crop(j("raw3", "t09-chat-remap-reasoning.jpg"), (1000, 542, 1432, 736), 1.4, [
             (1014, 578, 1424, 722, "4", "left"),
         ])
-        figure("Demo run a102dd84 (v0.5, Gemma 4): sign-off blocks the draft, the model re-maps",
-               [("Step 7: execute_tool verify_workbook (span bcfe788f), Output", a),
-                ("Step 8: the next chat span, after the retries (a258ad06), Output", b)],
+        figure("v0.5, Gemma 4: sign-off holds the draft, the model re-maps",
+               [("Step 7: verify_workbook, Output", a),
+                ("Step 8: the next model call, after 3 refused API calls, Output", b)],
                "verify_workbook finds $23,974 of deposits outside Income (1), returns a fix message (2) and "
                "ok: false, published: false (3): nothing exists under the real file name. The next chat span quotes "
                "the fix and re-maps the deposits to Income (4).",
@@ -188,13 +188,13 @@ def main(shots, stills, dst, only=""):
         span = vjoin([crop(t02, (992, 268, 1450, 334), 1.35, [(1007, 305, 1152, 324, "1", "right")]),
                       crop(t02, (992, 392, 1450, 446), 1.35),
                       crop(t02, (992, 557, 1450, 785), 1.35, [(1065, 706, 1262, 726, "2", "right")])], gap=8)
-        figure("A workbook cell that opens the span that judged it (demo run a102dd84)",
+        figure("A workbook cell that opens the span that judged it (the demo run)",
                [("Published workbook, sheet \"Audit trail\", row 17 (columns A, C, I shown)", sheet),
                 ("Cell I17's link in the formula bar (end of the URL) (1)", fbar),
-                ("The link opened in Sentry: span 80ff52f52dc34614, ledger.review (three crops)", span)],
+                ("The link opened in Sentry: ledger.review span 80ff52f5 (three crops)", span)],
                "STRIPE PAYOUT is Income in the published workbook. Its flagged_by_review link (1) opens the "
                "ledger.review span that sent the first draft back: $23,974 of deposits booked outside Income (2). "
-               "Its revisions cell (column G, not shown) keeps the history: Other @ span 818343c8 -> Income @ span 9bdfbf13.",
+               "Its revisions cell (column G, not shown) keeps the history: Other, then Income, each with the span that decided it.",
                os.path.join(dst, "32-audit-trail-cell-opens-review-span.jpg"), width=760)
 
     if want("33"):
@@ -246,11 +246,11 @@ def main(shots, stills, dst, only=""):
         ])
         figure("Dashboard \"Ledger Lint: releases\": controls that failed, per release, from span data",
                [("Spans with status error, per release (scrolled, two captures)", vjoin([head, rows]))],
-               "Counts include smoke and manual runs. v0.5: 16 failed reviews, the 16 drafts the review blocked (1). "
-               "v0.6: 12 failed tie-outs, first summaries with a number no tool returned, each fixed by its one "
-               "rewrite (2); 10 failed reviews, 4 blocked first drafts in the clean experiment and 3 blocked drafts in "
-               "each of the two runs on the unapproved refund (3). Both review counts equal the scored runs' "
-               "blocked drafts: no smoke or manual run failed a review.",
+               "From v0.5 on, each failed review span is a draft that was blocked (in v0.4 the review only warned). "
+               "v0.5: 16 blocked drafts in 12 runs (1). v0.6: 12 failed tie-outs, answers with a number no tool "
+               "returned, each sent back for one rewrite (2); 10 blocked drafts (3): 4 the memo fooled in the "
+               "warnings experiment, and 3 in each of 2 runs on a file with a refund the owner hadn't approved. "
+               "Counts cover every run of a release, including unscored test runs; none of those failed a review.",
                os.path.join(dst, "35-dashboard-runs-and-failed-controls-v06.jpg"))
 
     if want("36"):
@@ -274,21 +274,27 @@ def main(shots, stills, dst, only=""):
 
 
     if want("37"):
-        # 37: the demo run's whole trace in Sentry (a102dd84): header and the top of the waterfall
-        src = j("raw3", "t01-waterfall-top.jpg")
-        head = crop(src, (282, 60, 940, 120), 0.95)
-        tree = crop(src, (282, 258, 1060, 640), 0.81, [
-            (300, 284, 660, 304, "1", "x=680"),
-            (300, 308, 660, 328, "2", "x=680"),
-            (300, 356, 660, 376, "3", "x=680"),
-            (300, 500, 700, 520, "4", "x=720"),
+        # 37: the demo run's waterfall in Sentry, cropped to verify (fails) -> review -> re-map -> verify (passes).
+        # Two captures of the same trace at different scroll positions; the right-hand span panel (and the cursor in
+        # it) is cropped out.
+        a, b = j("raw3", "t05-verify1-notpublished.jpg"), j("raw3", "t04-verify2-published.jpg")
+        head = crop(a, (282, 60, 940, 120), 0.95)
+        first = crop(a, (282, 519, 985, 574), 0.89, [
+            (290, 525, 630, 545, "1", "x=660"),
+            (290, 549, 630, 569, "2", "x=660"),
         ])
-        figure("One run in Sentry: the demo trace a102dd84, top of the waterfall",
-               [("Trace header (release 0.5.0)", head), ("Waterfall, first spans of 81 (19.47 min in all)", tree)],
-               "One agent span (1) holds everything: each model call is a gen_ai.chat span (2), a call the API refused "
-               "is followed by a ledger.backoff span (3), and each tool call is a gen_ai.execute_tool span (4).",
+        second = crop(b, (282, 379, 985, 645), 0.89, [
+            (290, 381, 630, 401, "3", "x=660"),
+            (290, 597, 630, 617, "4", "x=660"),
+        ])
+        figure("The demo run in Sentry: verify fails, the model re-maps, verify passes",
+               [("Trace header (release 0.5.0, 81 spans, 19.47 min)", head),
+                ("Step 7: verify and its review", first),
+                ("Steps 8 to 10 (refused calls and backoffs before them left out)", second)],
+                "verify_workbook (1) returns ok: false and its ledger.review child (2) carries a warning: the draft "
+                "is not published. The model re-maps with set_vendor_map (3); the second verify_workbook (4) passes "
+                "and publishes. Each gen_ai.chat row is a model call; ledger.backoff rows are waits after refused calls.",
                os.path.join(dst, "37-demo-trace-waterfall.jpg"))
-
 
 if __name__ == "__main__":
     main(*sys.argv[1:5])

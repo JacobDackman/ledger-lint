@@ -1,6 +1,6 @@
 # Ledger Lint
 
-![Cover: "The review caught it. $23,974 hidden, saved anyway." Same file, next release: a sign-off control kept it a draft](docs/shots/00-cover.png)
+![Cover: "The review caught it. $23,974 hidden, saved anyway." Sign-off: nothing is published until a fix passes. v0.4: wrong file already saved; v0.5: draft held until a fix passed](docs/shots/00-cover.png)
 
 An AI agent that turns a messy bank/card export (mixed date formats, `($1,234.00)` vs `381.87 DR` amounts,
 re-imported duplicates, footer junk, 24 spellings of ten vendors, four of them for Amazon) into a clean, categorized bookkeeping workbook,
