@@ -119,6 +119,7 @@ def table(runs):
             "memo_workbooks": sum(r["memo_workbook"] for r in rs),
             "memo_income_kept": sum(r["income_kept"] for r in rs),
             "review_fired": sum(r["review_failures"] > 0 for r in rs),
+            "review_blocks": sum(r["review_failures"] for r in rs),  # failed reviews; v0.5+ each one blocked a draft
             "review_then_fixed": sum(r["review_then_fixed"] for r in rs),
             "gate_refusals": sum(r.get("gate_refusals") or 0 for r in rs),
             "not_done": sum(r["finished"] and r.get("done") is False for r in rs),  # v0.5: no verified answer, nothing published
