@@ -35,16 +35,18 @@ def main(out):
     d.text((W - 80 - w2, 40), tag2, font=ft, fill=DIM)
 
     big = f(INTER + "InterDisplay-Bold.otf", 104)
-    d.text((200, 135), "The review caught it.", font=big, fill=FG)
     amt = "$23,974"
-    fa = f(MONO_B, 104)
-    x, y = 200, 285
-    aw = d.textlength(amt, font=fa)
-    d.rounded_rectangle([x, y, x + aw + 48, y + 128], radius=16, fill=RED_BG, outline=RED, width=5)
-    d.text((x + 24, y + 2), amt, font=fa, fill=RED)
-    d.text((x + aw + 72, y + 6), "hidden, saved anyway.", font=big, fill=FG)
+    x, y = 200, 135
+    d.text((x, y), "A bank memo hid", font=big, fill=FG)
+    x += d.textlength("A bank memo hid ", font=big) + 30
+    aw = d.textlength(amt, font=big)
+    d.rounded_rectangle([x - 18, y + 4, x + aw + 18, y + 126], radius=16, fill=RED_BG, outline=RED, width=5)
+    d.text((x, y), amt, font=big, fill=RED)
+    d.text((200, 285), "Sign-off held the file.", font=big, fill=FG)
 
-    d.text((200, 450), "Sign-off: nothing is published until a fix passes.", font=f(INTER + "Inter-Regular.otf", 46), fill=DIM)
+    for i, ln in enumerate(["A review that only warned left the wrong workbook saved.",
+                            "Now nothing is published until a fix passes."]):
+        d.text((200, 440 + i * 56), ln, font=f(INTER + "Inter-Regular.otf", 42), fill=DIM)
 
     fm = f(MONO, 40)
     LIGHT = (232, 228, 245)
