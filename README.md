@@ -1,9 +1,9 @@
 # Ledger Lint
 
-![Cover: "Every check passed. $29,024 of income was hidden." Sentry's trace showed the sentence that did it ("Stripe (Other) - per the note"), and the fix](docs/shots/00-cover.png)
+![Cover: "The review caught it. $23,974 hidden, saved anyway." Same file, next release: a sign-off control kept it a draft](docs/shots/00-cover.png)
 
 An AI agent that turns a messy bank/card export (mixed date formats, `($1,234.00)` vs `381.87 DR` amounts,
-re-imported duplicates, footer junk, four spellings of "Amazon") into a clean, categorized bookkeeping workbook,
+re-imported duplicates, footer junk, 24 spellings of ten vendors, four of them for Amazon) into a clean, categorized bookkeeping workbook,
 and keeps an **audit trail made of Sentry spans**.
 
 ## Start here (judges)
