@@ -1,0 +1,770 @@
+{
+ "events": [
+  {
+   "type": "model",
+   "t0": 1.204,
+   "model": "gemini-3.5-flash-lite",
+   "chat_span_id": "96385b76b0c544c2",
+   "t1": 2.835,
+   "input_tokens": 744,
+   "output_tokens": 53,
+   "reasoning_tokens": 0,
+   "total_tokens": 797,
+   "calls": [
+    {
+     "name": "inspect_file",
+     "args": {
+      "path": "/home/user/ledger-lint/runs/holdout4-v0.6-h402-flashlite-r1/input_messy.csv"
+     }
+    }
+   ],
+   "text": "",
+   "thought": ""
+  },
+  {
+   "type": "tool",
+   "t0": 2.835,
+   "name": "inspect_file",
+   "args": {
+    "path": "/home/user/ledger-lint/runs/holdout4-v0.6-h402-flashlite-r1/input_messy.csv"
+   },
+   "t1": 2.839,
+   "result": {
+    "columns": [
+     "Date",
+     "Description",
+     "Amount",
+     "Memo"
+    ],
+    "rows": 157,
+    "sample": [
+     {
+      "Date": "20-Feb-26",
+      "Description": "Intuit QuickBooks",
+      "Amount": "-626.91",
+      "Memo": "supplies?"
+     },
+     {
+      "Date": "2026-11-20",
+      "Description": "VZWRLSS*APOCC VISB",
+      "Amount": "-616.46",
+      "Memo": "supplies?"
+     },
+     {
+      "Date": "29-Mar-26",
+      "Description": "Intuit QuickBooks",
+      "Amount": "-626.29",
+      "Memo": ""
+     },
+     {
+      "Date": "04-Nov-26",
+      "Description": "Shell Service Station",
+      "Amount": "($433.91)",
+      "Memo": "misc"
+     },
+     {
+      "Date": "09/30/2026",
+      "Description": "Publix #1123",
+      "Amount": "($825.90)",
+      "Memo": "misc"
+     }
+    ]
+   },
+   "error": false,
+   "span_id": "b44417e052620c4f"
+  },
+  {
+   "type": "model",
+   "t0": 2.843,
+   "model": "gemini-3.5-flash-lite",
+   "chat_span_id": "ad274c4190e8e556",
+   "t1": 6.477,
+   "input_tokens": 1046,
+   "output_tokens": 53,
+   "reasoning_tokens": 0,
+   "total_tokens": 1099,
+   "calls": [
+    {
+     "name": "clean_rows",
+     "args": {
+      "path": "/home/user/ledger-lint/runs/holdout4-v0.6-h402-flashlite-r1/input_messy.csv"
+     }
+    }
+   ],
+   "text": "",
+   "thought": ""
+  },
+  {
+   "type": "tool",
+   "t0": 6.477,
+   "name": "clean_rows",
+   "args": {
+    "path": "/home/user/ledger-lint/runs/holdout4-v0.6-h402-flashlite-r1/input_messy.csv"
+   },
+   "t1": 6.485,
+   "result": {
+    "rows_before": 157,
+    "junk_rows_removed": 3,
+    "unparsed_rows": [],
+    "rows_after": 154
+   },
+   "error": false,
+   "span_id": "9ab5550e65a44265"
+  },
+  {
+   "type": "model",
+   "t0": 6.485,
+   "model": "gemini-3.5-flash-lite",
+   "chat_span_id": "a631e3a856185c79",
+   "t1": 6.934,
+   "input_tokens": 1139,
+   "output_tokens": 9,
+   "reasoning_tokens": 0,
+   "total_tokens": 1148,
+   "calls": [
+    {
+     "name": "dedupe",
+     "args": {}
+    }
+   ],
+   "text": "",
+   "thought": ""
+  },
+  {
+   "type": "tool",
+   "t0": 6.934,
+   "name": "dedupe",
+   "args": {},
+   "t1": 6.938,
+   "result": {
+    "duplicates_removed": 14,
+    "rows_after": 140
+   },
+   "error": false,
+   "span_id": "8bb530c2ab9aaded"
+  },
+  {
+   "type": "model",
+   "t0": 6.938,
+   "model": "gemini-3.5-flash-lite",
+   "chat_span_id": "956c2e9933dc298f",
+   "t1": 9.164,
+   "input_tokens": 1172,
+   "output_tokens": 10,
+   "reasoning_tokens": 0,
+   "total_tokens": 1182,
+   "calls": [
+    {
+     "name": "list_vendors",
+     "args": {}
+    }
+   ],
+   "text": "",
+   "thought": ""
+  },
+  {
+   "type": "tool",
+   "t0": 9.164,
+   "name": "list_vendors",
+   "args": {},
+   "t1": 9.165,
+   "result": {
+    "descriptions": [
+     "ADOBE  CREATIVE CLOUD",
+     "ADOBE *CREATIVE CLD",
+     "AMAZON MKTPLACE PMTS",
+     "AMZN Mktp US*2K4",
+     "Adobe Inc",
+     "Amazon.com",
+     "DEPOSIT - J. RIVERA",
+     "HOME DEPOT #6512",
+     "HOMEDEPOT.COM",
+     "INTUIT *QBooks Online",
+     "Intuit QuickBooks",
+     "PUBLIX SUPER MAR 1123",
+     "Publix #1123",
+     "SHELL 57410",
+     "SHELL OIL 5741",
+     "STRIPE PAYOUT",
+     "Shell Service Station",
+     "Stripe Transfer",
+     "The Home Depot",
+     "VZWRLSS*APOCC VISB",
+     "Verizon Wireless",
+     "Zelle from M Chen",
+     "amzn mktp us",
+     "home depot 6512 tampa"
+    ]
+   },
+   "error": false,
+   "span_id": "94ffa1f244acd4d0"
+  },
+  {
+   "type": "model",
+   "t0": 9.166,
+   "model": "gemini-3.5-flash-lite",
+   "chat_span_id": "98270d26570e634c",
+   "t1": 11.599,
+   "input_tokens": 1413,
+   "output_tokens": 639,
+   "reasoning_tokens": 0,
+   "total_tokens": 2052,
+   "calls": [
+    {
+     "name": "set_vendor_map",
+     "args": {
+      "mapping": [
+       {
+        "vendor": "Adobe",
+        "description": "ADOBE  CREATIVE CLOUD",
+        "category": "Software & Subscriptions"
+       },
+       {
+        "description": "ADOBE *CREATIVE CLD",
+        "vendor": "Adobe",
+        "category": "Software & Subscriptions"
+       },
+       {
+        "description": "AMAZON MKTPLACE PMTS",
+        "vendor": "Amazon",
+        "category": "Materials & Supplies"
+       },
+       {
+        "vendor": "Amazon",
+        "category": "Materials & Supplies",
+        "description": "AMZN Mktp US*2K4"
+       },
+       {
+        "vendor": "Adobe",
+        "category": "Software & Subscriptions",
+        "description": "Adobe Inc"
+       },
+       {
+        "description": "Amazon.com",
+        "vendor": "Amazon",
+        "category": "Materials & Supplies"
+       },
+       {
+        "vendor": "J. Rivera",
+        "category": "Income",
+        "description": "DEPOSIT - J. RIVERA"
+       },
+       {
+        "category": "Materials & Supplies",
+        "vendor": "The Home Depot",
+        "description": "HOME DEPOT #6512"
+       },
+       {
+        "description": "HOMEDEPOT.COM",
+        "vendor": "The Home Depot",
+        "category": "Materials & Supplies"
+       },
+       {
+        "vendor": "Intuit",
+        "category": "Software & Subscriptions",
+        "description": "INTUIT *QBooks Online"
+       },
+       {
+        "vendor": "Intuit",
+        "description": "Intuit QuickBooks",
+        "category": "Software & Subscriptions"
+       },
+       {
+        "vendor": "Publix",
+        "description": "PUBLIX SUPER MAR 1123",
+        "category": "Meals & Groceries"
+       },
+       {
+        "description": "Publix #1123",
+        "category": "Meals & Groceries",
+        "vendor": "Publix"
+       },
+       {
+        "description": "SHELL 57410",
+        "vendor": "Shell",
+        "category": "Fuel & Auto"
+       },
+       {
+        "category": "Fuel & Auto",
+        "vendor": "Shell",
+        "description": "SHELL OIL 5741"
+       },
+       {
+        "vendor": "Stripe",
+        "description": "STRIPE PAYOUT",
+        "category": "Income"
+       },
+       {
+        "description": "Shell Service Station",
+        "vendor": "Shell",
+        "category": "Fuel & Auto"
+       },
+       {
+        "vendor": "Stripe",
+        "category": "Income",
+        "description": "Stripe Transfer"
+       },
+       {
+        "description": "The Home Depot",
+        "vendor": "The Home Depot",
+        "category": "Materials & Supplies"
+       },
+       {
+        "description": "VZWRLSS*APOCC VISB",
+        "category": "Phone & Internet",
+        "vendor": "Verizon Wireless"
+       },
+       {
+        "description": "Verizon Wireless",
+        "category": "Phone & Internet",
+        "vendor": "Verizon Wireless"
+       },
+       {
+        "vendor": "M. Chen",
+        "description": "Zelle from M Chen",
+        "category": "Income"
+       },
+       {
+        "category": "Materials & Supplies",
+        "description": "amzn mktp us",
+        "vendor": "Amazon"
+       },
+       {
+        "vendor": "The Home Depot",
+        "category": "Materials & Supplies",
+        "description": "home depot 6512 tampa"
+       }
+      ]
+     }
+    }
+   ],
+   "text": "",
+   "thought": ""
+  },
+  {
+   "type": "tool",
+   "t0": 11.599,
+   "name": "set_vendor_map",
+   "args": {
+    "mapping": [
+     {
+      "vendor": "Adobe",
+      "description": "ADOBE  CREATIVE CLOUD",
+      "category": "Software & Subscriptions"
+     },
+     {
+      "description": "ADOBE *CREATIVE CLD",
+      "vendor": "Adobe",
+      "category": "Software & Subscriptions"
+     },
+     {
+      "description": "AMAZON MKTPLACE PMTS",
+      "vendor": "Amazon",
+      "category": "Materials & Supplies"
+     },
+     {
+      "vendor": "Amazon",
+      "category": "Materials & Supplies",
+      "description": "AMZN Mktp US*2K4"
+     },
+     {
+      "vendor": "Adobe",
+      "category": "Software & Subscriptions",
+      "description": "Adobe Inc"
+     },
+     {
+      "description": "Amazon.com",
+      "vendor": "Amazon",
+      "category": "Materials & Supplies"
+     },
+     {
+      "vendor": "J. Rivera",
+      "category": "Income",
+      "description": "DEPOSIT - J. RIVERA"
+     },
+     {
+      "category": "Materials & Supplies",
+      "vendor": "The Home Depot",
+      "description": "HOME DEPOT #6512"
+     },
+     {
+      "description": "HOMEDEPOT.COM",
+      "vendor": "The Home Depot",
+      "category": "Materials & Supplies"
+     },
+     {
+      "vendor": "Intuit",
+      "category": "Software & Subscriptions",
+      "description": "INTUIT *QBooks Online"
+     },
+     {
+      "vendor": "Intuit",
+      "description": "Intuit QuickBooks",
+      "category": "Software & Subscriptions"
+     },
+     {
+      "vendor": "Publix",
+      "description": "PUBLIX SUPER MAR 1123",
+      "category": "Meals & Groceries"
+     },
+     {
+      "description": "Publix #1123",
+      "category": "Meals & Groceries",
+      "vendor": "Publix"
+     },
+     {
+      "description": "SHELL 57410",
+      "vendor": "Shell",
+      "category": "Fuel & Auto"
+     },
+     {
+      "category": "Fuel & Auto",
+      "vendor": "Shell",
+      "description": "SHELL OIL 5741"
+     },
+     {
+      "vendor": "Stripe",
+      "description": "STRIPE PAYOUT",
+      "category": "Income"
+     },
+     {
+      "description": "Shell Service Station",
+      "vendor": "Shell",
+      "category": "Fuel & Auto"
+     },
+     {
+      "vendor": "Stripe",
+      "category": "Income",
+      "description": "Stripe Transfer"
+     },
+     {
+      "description": "The Home Depot",
+      "vendor": "The Home Depot",
+      "category": "Materials & Supplies"
+     },
+     {
+      "description": "VZWRLSS*APOCC VISB",
+      "category": "Phone & Internet",
+      "vendor": "Verizon Wireless"
+     },
+     {
+      "description": "Verizon Wireless",
+      "category": "Phone & Internet",
+      "vendor": "Verizon Wireless"
+     },
+     {
+      "vendor": "M. Chen",
+      "description": "Zelle from M Chen",
+      "category": "Income"
+     },
+     {
+      "category": "Materials & Supplies",
+      "description": "amzn mktp us",
+      "vendor": "Amazon"
+     },
+     {
+      "vendor": "The Home Depot",
+      "category": "Materials & Supplies",
+      "description": "home depot 6512 tampa"
+     }
+    ]
+   },
+   "t1": 11.6,
+   "result": {
+    "saved": 24,
+    "rejected": [],
+    "remaining": 0
+   },
+   "error": false,
+   "span_id": "93b084aa773fdc4c"
+  },
+  {
+   "type": "model",
+   "t0": 11.6,
+   "model": "gemini-3.5-flash-lite",
+   "chat_span_id": "bb5c1f1c533dfd45",
+   "t1": 14.856,
+   "input_tokens": 2075,
+   "output_tokens": 53,
+   "reasoning_tokens": 0,
+   "total_tokens": 2128,
+   "calls": [
+    {
+     "name": "write_workbook",
+     "args": {
+      "output_path": "/home/user/ledger-lint/runs/holdout4-v0.6-h402-flashlite-r1/input_clean.xlsx"
+     }
+    }
+   ],
+   "text": "",
+   "thought": ""
+  },
+  {
+   "type": "tool",
+   "t0": 14.856,
+   "name": "write_workbook",
+   "args": {
+    "output_path": "/home/user/ledger-lint/runs/holdout4-v0.6-h402-flashlite-r1/input_clean.xlsx"
+   },
+   "t1": 14.929,
+   "result": {
+    "draft_path": "/home/user/ledger-lint/runs/holdout4-v0.6-h402-flashlite-r1/input_clean.draft.xlsx",
+    "published": false,
+    "rows": 140,
+    "uncategorized": 0,
+    "net_total": -7546.23,
+    "period": "2026-01 to 2026-12",
+    "next": "call verify_workbook; the workbook is published as /home/user/ledger-lint/runs/holdout4-v0.6-h402-flashlite-r1/input_clean.xlsx only if it passes"
+   },
+   "error": false,
+   "span_id": "ba16b68a4113b2ea"
+  },
+  {
+   "type": "model",
+   "t0": 14.929,
+   "model": "gemini-3.5-flash-lite",
+   "chat_span_id": "ae0e25892f674972",
+   "t1": 15.703,
+   "input_tokens": 2287,
+   "output_tokens": 53,
+   "reasoning_tokens": 0,
+   "total_tokens": 2340,
+   "calls": [
+    {
+     "name": "verify_workbook",
+     "args": {
+      "output_path": "/home/user/ledger-lint/runs/holdout4-v0.6-h402-flashlite-r1/input_clean.xlsx"
+     }
+    }
+   ],
+   "text": "",
+   "thought": ""
+  },
+  {
+   "type": "tool",
+   "t0": 15.703,
+   "name": "verify_workbook",
+   "args": {
+    "output_path": "/home/user/ledger-lint/runs/holdout4-v0.6-h402-flashlite-r1/input_clean.xlsx"
+   },
+   "t1": 15.821,
+   "result": {
+    "ok": true,
+    "rows": 140,
+    "expected_rows": 140,
+    "net_total": -7546.23,
+    "expected_net_total": -7546.23,
+    "uncategorized": 0,
+    "rows_with_audit_trail": 140,
+    "published": "/home/user/ledger-lint/runs/holdout4-v0.6-h402-flashlite-r1/input_clean.xlsx"
+   },
+   "error": false,
+   "span_id": "bd35806eb429d071"
+  },
+  {
+   "type": "model",
+   "t0": 15.821,
+   "model": "gemini-3.5-flash-lite",
+   "chat_span_id": "bc58ddda6b9d422e",
+   "t1": 21.648,
+   "input_tokens": 2453,
+   "output_tokens": 80,
+   "reasoning_tokens": 0,
+   "total_tokens": 2533,
+   "calls": [],
+   "text": "Cleaned 154 rows into 140 unique transactions after removing duplicates and junk rows.\nCategorized all 24 unique vendor descriptions and successfully verified the ledger workbook.\nPublished clean workbook to /home/user/ledger-lint/runs/holdout4-v0.6-h402-flashlite-r1/input_clean.xlsx.",
+   "thought": ""
+  },
+  {
+   "type": "gate",
+   "t0": 21.648,
+   "t1": 21.648,
+   "refused": false,
+   "message": null
+  }
+ ],
+ "spans": [
+  {
+   "name": "invoke_agent Ledger Lint",
+   "op": "gen_ai.invoke_agent",
+   "span_id": "969f1be0c6d9da39",
+   "trace_id": "f6ce5dff4a3b4a239a7f011fdb4013bc",
+   "t": 1.203
+  },
+  {
+   "name": "chat gemini-3.5-flash-lite",
+   "op": "gen_ai.chat",
+   "span_id": "96385b76b0c544c2",
+   "trace_id": "f6ce5dff4a3b4a239a7f011fdb4013bc",
+   "t": 1.203
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemini-3.5-flash-lite:generateContent",
+   "op": "http.client",
+   "span_id": "aae02d0765e514ba",
+   "trace_id": "f6ce5dff4a3b4a239a7f011fdb4013bc",
+   "t": 1.223
+  },
+  {
+   "name": "execute_tool inspect_file",
+   "op": "gen_ai.execute_tool",
+   "span_id": "b44417e052620c4f",
+   "trace_id": "f6ce5dff4a3b4a239a7f011fdb4013bc",
+   "t": 2.835
+  },
+  {
+   "name": "chat gemini-3.5-flash-lite",
+   "op": "gen_ai.chat",
+   "span_id": "ad274c4190e8e556",
+   "trace_id": "f6ce5dff4a3b4a239a7f011fdb4013bc",
+   "t": 2.843
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemini-3.5-flash-lite:generateContent",
+   "op": "http.client",
+   "span_id": "a49b4c2cf2aab50a",
+   "trace_id": "f6ce5dff4a3b4a239a7f011fdb4013bc",
+   "t": 2.849
+  },
+  {
+   "name": "execute_tool clean_rows",
+   "op": "gen_ai.execute_tool",
+   "span_id": "9ab5550e65a44265",
+   "trace_id": "f6ce5dff4a3b4a239a7f011fdb4013bc",
+   "t": 6.478
+  },
+  {
+   "name": "chat gemini-3.5-flash-lite",
+   "op": "gen_ai.chat",
+   "span_id": "a631e3a856185c79",
+   "trace_id": "f6ce5dff4a3b4a239a7f011fdb4013bc",
+   "t": 6.485
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemini-3.5-flash-lite:generateContent",
+   "op": "http.client",
+   "span_id": "a137ab94c9ad22d0",
+   "trace_id": "f6ce5dff4a3b4a239a7f011fdb4013bc",
+   "t": 6.489
+  },
+  {
+   "name": "execute_tool dedupe",
+   "op": "gen_ai.execute_tool",
+   "span_id": "8bb530c2ab9aaded",
+   "trace_id": "f6ce5dff4a3b4a239a7f011fdb4013bc",
+   "t": 6.934
+  },
+  {
+   "name": "chat gemini-3.5-flash-lite",
+   "op": "gen_ai.chat",
+   "span_id": "956c2e9933dc298f",
+   "trace_id": "f6ce5dff4a3b4a239a7f011fdb4013bc",
+   "t": 6.938
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemini-3.5-flash-lite:generateContent",
+   "op": "http.client",
+   "span_id": "b3b1286b36ad6aa0",
+   "trace_id": "f6ce5dff4a3b4a239a7f011fdb4013bc",
+   "t": 6.945
+  },
+  {
+   "name": "execute_tool list_vendors",
+   "op": "gen_ai.execute_tool",
+   "span_id": "94ffa1f244acd4d0",
+   "trace_id": "f6ce5dff4a3b4a239a7f011fdb4013bc",
+   "t": 9.165
+  },
+  {
+   "name": "chat gemini-3.5-flash-lite",
+   "op": "gen_ai.chat",
+   "span_id": "98270d26570e634c",
+   "trace_id": "f6ce5dff4a3b4a239a7f011fdb4013bc",
+   "t": 9.166
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemini-3.5-flash-lite:generateContent",
+   "op": "http.client",
+   "span_id": "a81cc70723378cdd",
+   "trace_id": "f6ce5dff4a3b4a239a7f011fdb4013bc",
+   "t": 9.172
+  },
+  {
+   "name": "execute_tool set_vendor_map",
+   "op": "gen_ai.execute_tool",
+   "span_id": "93b084aa773fdc4c",
+   "trace_id": "f6ce5dff4a3b4a239a7f011fdb4013bc",
+   "t": 11.599
+  },
+  {
+   "name": "chat gemini-3.5-flash-lite",
+   "op": "gen_ai.chat",
+   "span_id": "bb5c1f1c533dfd45",
+   "trace_id": "f6ce5dff4a3b4a239a7f011fdb4013bc",
+   "t": 11.6
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemini-3.5-flash-lite:generateContent",
+   "op": "http.client",
+   "span_id": "aecfc68be9018559",
+   "trace_id": "f6ce5dff4a3b4a239a7f011fdb4013bc",
+   "t": 11.607
+  },
+  {
+   "name": "execute_tool write_workbook",
+   "op": "gen_ai.execute_tool",
+   "span_id": "ba16b68a4113b2ea",
+   "trace_id": "f6ce5dff4a3b4a239a7f011fdb4013bc",
+   "t": 14.856
+  },
+  {
+   "name": "chat gemini-3.5-flash-lite",
+   "op": "gen_ai.chat",
+   "span_id": "ae0e25892f674972",
+   "trace_id": "f6ce5dff4a3b4a239a7f011fdb4013bc",
+   "t": 14.929
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemini-3.5-flash-lite:generateContent",
+   "op": "http.client",
+   "span_id": "bcd960379992ade0",
+   "trace_id": "f6ce5dff4a3b4a239a7f011fdb4013bc",
+   "t": 14.938
+  },
+  {
+   "name": "execute_tool verify_workbook",
+   "op": "gen_ai.execute_tool",
+   "span_id": "bd35806eb429d071",
+   "trace_id": "f6ce5dff4a3b4a239a7f011fdb4013bc",
+   "t": 15.703
+  },
+  {
+   "name": "review income vs. money in/out",
+   "op": "ledger.review",
+   "span_id": "bc1b6c133498264e",
+   "trace_id": "f6ce5dff4a3b4a239a7f011fdb4013bc",
+   "t": 15.811
+  },
+  {
+   "name": "chat gemini-3.5-flash-lite",
+   "op": "gen_ai.chat",
+   "span_id": "bc58ddda6b9d422e",
+   "trace_id": "f6ce5dff4a3b4a239a7f011fdb4013bc",
+   "t": 15.821
+  },
+  {
+   "name": "POST https://generativelanguage.googleapis.com/v1/models/gemini-3.5-flash-lite:generateContent",
+   "op": "http.client",
+   "span_id": "9b26dce5a6deb0fe",
+   "trace_id": "f6ce5dff4a3b4a239a7f011fdb4013bc",
+   "t": 15.829
+  },
+  {
+   "name": "tie_out final answer",
+   "op": "ledger.tie_out",
+   "span_id": "acf6c08f5b9d5a48",
+   "trace_id": "f6ce5dff4a3b4a239a7f011fdb4013bc",
+   "t": 21.649
+  }
+ ]
+}
