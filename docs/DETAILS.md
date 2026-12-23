@@ -91,6 +91,19 @@ generated files, including the v0.6 experiment and held-out D, plus 7 smoke runs
 
 ## Performance: full table
 
+Every scored run of v0.4 to v0.6 (`python eval/post_numbers.py --perf`; the post shows `--perf --short`). "Runs (API killed)": attempted runs, and in brackets those the API ended before they finished. Tokens and times are over finished runs. Cost is Sentry's own estimate per trace (*: v0.6 runs priced at the same model's Sentry rate per token, because the estimate was read before they ran). "Correct workbook" counts workbooks that match the answer key (some saved before the API killed the run). "n/a": v0.4's review only warned. v0.6's "Published nothing" includes 4 correct blocks on a file with a refund the owner hadn't approved, where no workbook should pass.
+
+| Release, model | Runs (API killed) | Tokens / run | Time p50 / p95 | Cost / run | Correct workbook | Blocked, then fixed | Published nothing | Wrong workbook left |
+|---|---|---|---|---|---|---|---|---|
+| v0.4 Flash-Lite | 15 (0) | 14,774 | 31 / 58 s | $0.0067 | 15 | n/a | 0 | 0 |
+| v0.4 Gemma 4 | 14 (7) | 22,145 | 6.1 / 11.4 min | $0.0046 | 9 | n/a | 0 | 1 |
+| v0.5 Flash-Lite | 19 (0) | 20,329 | 30 / 67 s | $0.0085 | 18 | 6 | 1 | 0 |
+| v0.5 Gemma 4 | 9 (4) | 36,507 | 16.1 / 23.0 min | $0.0067 | 6 | 5 | 0 | 0 |
+| v0.6 Flash-Lite | 32 (0) | 23,445 | 26 / 51 s | $0.0105* | 30 | 22 | 2 | 0 |
+| v0.6 Gemma 4 | 35 (4) | 25,682 | 11.0 / 25.6 min | $0.0051* | 30 | 4 | 2 | 0 |
+
+By held-out set (an earlier cut):
+
 | Release · model | Test set | Finished / attempted runs | Tokens per run | Run time p50 / p95 | Sentry's cost estimate per run |
 |---|---|---|---|---|---|
 | v0.3 · Flash-Lite | held-out A | 10 / 10 | 12,721 | 23.9 / 53.9 s | $0.0059 |
@@ -380,6 +393,10 @@ because v0.2 was re-run on held-out A later.)
 - **Attribute names are scrubbed.** `ledger.tokens.total` never arrived: the project's default data scrubber drops
   custom numeric attributes whose key looks sensitive (`token`, `secret`, `auth`, `password`); strings arrive as
   `[Filtered]`. The fix is a key without those words (or a project-level safe field), not turning scrubbing off.
+
+### The post's screenshots, round 3 (`docs/shots/40-*` to `45-*`)
+
+Built by `tools/demo/post_shots_r3.py` from captures taken 2026-12-23 with Sentry's sidebar collapsed and no span panel open, so span names are not cut off. In those captures each `gen_ai.chat` row was collapsed in Sentry's own UI, which hides its `http.client` child; nothing else was hidden. Crops are shown at 1.0x to 1.3x, with titles, captions and numbered boxes; no UI pixel changed. Where a waterfall's timeline is cut, the label gives the minutes shown. `40-*`: the Audit trail still (LibreOffice) and trace `a102dd84`'s review span `80ff52f52dc34614`; `41-*`: the first rows of `eval/files/h203i2.csv`, drawn as text, and the published workbook's Ledger sheet; `42-*`: trace `a256bb99` and its review span `b54a7b2e77f5f271`; `43-*`: trace `a102dd84`, steps 6 to 10; `44-*`: its tie-out span `a725b81d93832354` (this capture predates the collapsing, so one chat row still shows its `http.client` child); `45-*`: the monitor. The earlier figures `13-*`, `20-*`, `31-*`, `32-*`, `37-*` and `38-*` showed the same spans and stay in `docs/shots/`.
 
 ### The post's screenshots (`docs/shots/29-*` to `36-*`)
 
