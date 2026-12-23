@@ -35,7 +35,7 @@ What changed since v0.2:
     workbook links each decision to that span in Sentry.
   * retried 503s are reported as handled warnings, so "unhandled" means a run actually died.
 """
-import contextvars, inspect, json, os, re, sys, time, uuid, datetime as dt
+import contextvars, inspect, json, os, re, shutil, sys, time, uuid, datetime as dt
 
 import pandas as pd
 import sentry_sdk
@@ -60,6 +60,10 @@ AGENT = "Ledger Lint"
 RETRYABLE = (429, 500, 503)
 ATTEMPTS = int(os.environ.get("LEDGER_RETRY_ATTEMPTS", "7"))  # waits 3, 6, 12, 24, 48, 60 s: about 2.5 min
 GATE_RETRIES = int(os.environ.get("LEDGER_GATE_RETRIES", "2"))
+# Experiment switch (signoff_ab, added 2026-12-23 after the release; default unchanged): LEDGER_SIGNOFF=0 also copies
+# every new draft to the final name at once, as v0.4 did, so an unreviewed workbook sits there. Everything else is
+# the same code path, so on/off differ in this one thing.
+SIGNOFF = os.environ.get("LEDGER_SIGNOFF", "1") != "0"
 _attempt = contextvars.ContextVar("ledger_attempt", default=None)
 
 
@@ -258,6 +262,8 @@ def write_workbook(output_path: str) -> dict:
         summary.to_excel(xw, sheet_name="Monthly by category")
         trail.to_excel(xw, sheet_name="Audit trail", index=False)
     os.replace(tmp, draft)  # v0.5: a draft. Only verify_workbook may publish it under the final name
+    if not SIGNOFF:  # experiment only: the v0.4 behaviour, saved under the final name before any review
+        shutil.copyfile(draft, final)
     _void_verification()
     return {"draft_path": draft, "published": False, "rows": len(ledger),
             "uncategorized": int((df["category"] == "Uncategorized").sum()),
@@ -310,6 +316,10 @@ def verify_workbook(output_path: str) -> dict:
     traced = int(ledger["decided_in_span"].notna().sum())
     review, misbooked = sign_review(ledger)
     review_ok = not review["deposits_not_income"] and not review["payments_as_income"]
+    if not review_ok and not STATE.get("first_block_seen"):  # experiment record: what sits under the final name
+        STATE["first_block_seen"] = True                      # at the first failed review, i.e. what an API failure
+        if os.path.exists(final):                             # at that moment would leave behind
+            shutil.copyfile(final, os.path.join(os.path.dirname(os.path.abspath(final)), "at_first_failed_review.xlsx"))
     ok = (len(ledger) == len(STATE["df"]) and abs(expected - got) < 0.01
           and not (ledger["category"] == "Uncategorized").any() and traced == len(ledger) and review_ok)
     out = {"ok": ok, "rows": len(ledger), "expected_rows": len(STATE["df"]), "net_total": got, "expected_net_total": expected,
