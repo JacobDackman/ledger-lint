@@ -9,6 +9,10 @@ docs/shots/demo.mp4 is specs/demo_a102dd84.json. Its parts: term_a102dd84.mp4 =
     render_cast.py runs/ablation5-v0.5-h203i2-gemma-norule-r2/terminal.cast term_a102dd84.mp4 specs/captions_a102dd84.json
                    --speed 4 --max-gap 0.9 --dwell 4.8 --hold 5 --show-cmd
 lo_a102dd84.mp4 = lo_record.py <that run>/input_clean.xlsx lo_a102dd84.mp4 specs/lo_actions_a102dd84.json stills/
+sbs_a102dd84.jpg = side_by_side.py specs/side_by_side_a102dd84.json sbs_a102dd84.jpg (the side-by-side layout; docs/shots/14-*
+                   was later restacked for the post)
+The recording's caption and box times follow the sheet and cell changes of the recording they were set against
+(LibreOffice's load time varies a little between recordings): re-check them by frame-differencing a new recording.
 and browser screenshots of the run's trace under raw/ (not in the repo: uncropped, they show account details).
 spec.json: a list of segments, each one of
   {"kind": "card", "title": "...", "lines": ["..."], "seconds": 3}

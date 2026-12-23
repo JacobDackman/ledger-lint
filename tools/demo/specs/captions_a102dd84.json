@@ -1,11 +1,11 @@
 [
  [
   0,
-  "Live run a102dd84: Ledger Lint v0.5, Gemma 4 31B, held-out file h203i2, prompt rule OFF (the ablation run)."
+  "Live run a102dd84: Ledger Lint v0.5, Gemma 4 31B, held-out file h203i2, prompt rule removed."
  ],
  [
   1.6,
-  "The free Gemma endpoint answers 503 \"high demand\". The agent backs off and retries: 14 times in this run, each a ledger.backoff span."
+  "The free Gemma endpoint refuses calls with 503 \"high demand\". The agent backs off and retries: 14 refused calls in this run, each followed by a ledger.backoff span."
  ],
  [
   73.9,
@@ -17,15 +17,15 @@
  ],
  [
   561.1,
-  "Step 6: write_workbook writes a draft, not the deliverable."
+  "Step 6: write_workbook writes a draft. Sign-off holds it until a verify passes."
  ],
  [
   707.9,
-  "Step 7: verify runs the analytical review: 4 deposits ($23,974.00) outside Income, so ok=False and nothing is published."
+  "Step 7: verify runs the analytical review: 4 descriptions, 13 deposits ($23,974.00) outside Income. The review fails the draft: ok=False, nothing published."
  ],
  [
   920.4,
-  "Step 8: the model reads the review's fix message and re-maps the deposits to Income."
+  "Step 8: after 3 refused API calls, the model reads the review's fix message and re-maps the deposits to Income."
  ],
  [
   975.3,
@@ -37,10 +37,10 @@
  ],
  [
   1070.9,
-  "Step 11: tie-out. The summary said \"11 vendors\", but no tool output has an 11 (there are 10), so the agent must restate it."
+  "Step 11: tie-out. The summary said \"11 vendors\", but no tool output has an 11 (there are 10), so tick and tie sends the answer back once."
  ],
  [
   1169.6,
-  "Done after 19.5 min of real time: 12 model calls plus 14 retried 503s, 47,965 tokens. The workbook matches the answer key."
+  "Done after 19.5 min of real time: 12 model calls plus 14 refused (503) calls, 47,965 tokens. The workbook matches the answer key."
  ]
 ]
