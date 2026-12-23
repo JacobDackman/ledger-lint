@@ -51,8 +51,8 @@ def main(out):
     fm = f(MONO, 40)
     LIGHT = (232, 228, 245)
     rows = [
-        [("v0.4  review ", LIGHT), ("✗ $23,974", RED), ("  wrong file already saved ", LIGHT), ("✗", RED)],
-        [("v0.5  review ", LIGHT), ("✗ $23,974", RED), ("  draft held until a fix passed ", LIGHT), ("✓", GREEN)],
+        [("v0.4  review flags ", LIGHT), ("$23,974", RED), ("  wrong file already saved ", LIGHT), ("✗", RED)],
+        [("v0.5  review flags ", LIGHT), ("$23,974", RED), ("  draft held, fixed, published ", LIGHT), ("✓", GREEN)],
     ]
     for i, row in enumerate(rows):
         x = 200

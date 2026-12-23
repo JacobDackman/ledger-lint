@@ -87,12 +87,13 @@ def main(shots, dst, only=""):
         csv_im = text_block(lines, 712, 14, hilite=(7, len(lines) - 1))
         led = j("stills", "ledger-G17.png")
         sheet = vjoin([crop(led, (0, 128, 690, 148), 1.03),
-                       crop(led, (0, 288, 690, 488), 1.03, [(0, 448, 690, 468, "", "")])], gap=6)
+                       crop(led, (0, 288, 690, 488), 1.03, [(0, 308, 690, 328, "", "")])], gap=6)
         figure("What Ledger Lint does: the bank's CSV in, a categorized workbook out",
                [("In: the demo bank export (first rows, and the row with the memo)", csv_im),
                 ("Out: the published workbook's Ledger sheet (header, rows 9 to 18)", sheet)],
-               "Five date formats; debits as ($551.83) or 625.58 DR. Out: one date format, signed amounts (row 10: "
-               "-625.58), a vendor and a category per row; row 17, a Stripe deposit, is Income.",
+               "Five date formats; debits as ($551.83) or 625.58 DR. Out: one date format, signed amounts (the "
+               "highlighted 625.58 DR is -625.58), a vendor and a category per row. The memo row ends up in Ledger row 41 as "
+               "Income, $2,306.11 (not shown).",
                os.path.join(dst, "41-csv-in-workbook-out.jpg"), width=760)
 
     if want("42"):
@@ -109,7 +110,7 @@ def main(shots, dst, only=""):
         wf = clean_gap([names, bars])
         # the review span's attributes are given in the post's text and in figure 40; left out here to keep it on one page
         figure("v0.4 (warns): file saved, review fails, run dies",
-               [("Trace a256bb99 from step 5 (right: minutes 6.2 to 12.7 of the timeline)", wf)],
+               [("Trace a256bb99 from set_vendor_map, step 5 (right: minutes 6.2 to 12.7)", wf)],
                "write_workbook (1) saves the file under its final name; verify's review (2) then fails. v0.4 only "
                "warns, so the wrong file stays. Four 503 backoffs follow; a 429 ends the run (3). The review's status tag is its span.status.",
                os.path.join(dst, "42-v04-saved-then-review-fails.jpg"), width=830)
@@ -152,8 +153,8 @@ def main(shots, dst, only=""):
                [("Steps 11 and 12: the two ledger.tie_out spans", clean_gap([names, bars])),
                 ("The first one, attributes filtered", panel)],
                "The first final answer (1) said \"141 transactions across 11 vendors\". No tool returned 11 (the "
-               "workbook has 10), so untraced: 11 (3), status error, and the answer went back once. The rewrite (2) "
-               "dropped the count.",
+               "workbook has 10): of the 5 numbers it checked (numbers: 5), one matched no tool result (untraced: 11) "
+               "(3), so the span ended in status error and the answer went back once. The rewrite (2) dropped the count.",
                os.path.join(dst, "44-tieout-sends-answer-back.jpg"), width=760)
 
     if want("45"):
@@ -169,19 +170,18 @@ def main(shots, dst, only=""):
                os.path.join(dst, "45-monitor-on-review-span.jpg"), width=760)
 
     if want("46"):
-        # 46: a still from the demo video (docs/shots/demo.mp4 at 0:48), with a play badge
-        fr = Image.open(j("stills", "demo-0048.png")).convert("RGB")
-        d = ImageDraw.Draw(fr)
-        cx, cy, r = fr.width - 120, fr.height - 110, 58
-        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=ACCENT)
-        d.polygon([(cx - 18, cy - 28), (cx - 18, cy + 28), (cx + 30, cy)], fill=(20, 20, 20))
-        f = font(True, 26)
-        t = "Demo, 2:51: the run, Sentry, the workbook"
-        tw = d.textlength(t, font=f)
-        d.rounded_rectangle((cx - r - tw - 40, cy - 22, cx - r - 12, cy + 22), radius=8, fill=ACCENT)
-        d.text((cx - r - tw - 26, cy - 16), t, font=f, fill=(20, 20, 20))
-        fr.save(os.path.join(dst, "46-demo-video-still.jpg"), quality=90)
-        print(os.path.join(dst, "46-demo-video-still.jpg"), fr.size)
+        # 46: a frame of the demo video (docs/shots/demo.mp4 at 0:48), with a banner strip added below it
+        fr = Image.open(j("stills", "demo-0048.png")).convert("RGB").crop((0, 70, 1200, 780))  # the video's caption bar left out
+        out = Image.new("RGB", (fr.width, fr.height + 76), BG)
+        out.paste(fr, (0, 0))
+        d = ImageDraw.Draw(out)
+        cy, r = fr.height + 38, 26
+        d.ellipse((24, cy - r, 24 + 2 * r, cy + r), fill=ACCENT)
+        d.polygon([(24 + r - 8, cy - 13), (24 + r - 8, cy + 13), (24 + r + 14, cy)], fill=(20, 20, 20))
+        d.text((24 + 2 * r + 18, cy - 17), "Demo video, 2:51 (this frame: the run's terminal, waits shortened)",
+               font=font(True, 26), fill=FG)
+        out.save(os.path.join(dst, "46-demo-video-still.jpg"), quality=90)
+        print(os.path.join(dst, "46-demo-video-still.jpg"), out.size)
 
     if want("47"):
         # 47: Sentry's own Agent Activity transcript of the demo run
