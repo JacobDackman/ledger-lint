@@ -273,6 +273,42 @@ def main(shots, stills, dst, only=""):
                os.path.join(dst, "36-v06-owner-exceptions-pass-review.jpg"))
 
 
+    if want("13"):
+        # 13: v0.4 run a256bb99 on h203i2: the review span fails after write_workbook already saved the file.
+        # Recut 2026-12-23 from the raw capture so the span names and attribute values are legible at 680 px.
+        src = j("raw", "v04-review-span-h203i2.jpg")
+        head = crop(src, (282, 60, 940, 120), 0.95, [(750, 96, 806, 116, "", "")])
+        rows = crop(src, (282, 355, 985, 547), 0.95, [
+            (360, 357, 632, 378, "1", "x=660"),
+            (360, 501, 632, 546, "2", "x=660"),
+        ])
+        attrs = crop(src, (1028, 488, 1425, 575), 1.55, [(1030, 510, 1425, 573, "3", "left")])
+        figure("v0.4 in Sentry: the file is saved, then the review fails",
+               [("Trace header (release 0.4.0, test file h203i2)", head),
+                ("write_workbook (1), then verify and its review (2)", rows),
+                ("ledger.review span b54a7b2e77f5f271, attributes", attrs)],
+                "write_workbook (1) saves the workbook under its final name. Then verify_workbook's ledger.review "
+                "child (2) ends with status error: amount_misbooked 23974, deposits_not_income 4 (3). v0.4 only "
+                "warns, so the wrong file stays; the next model calls fail with 503s and a 429 ends the run.",
+               os.path.join(dst, "13-v04-review-span-fails-23974.jpg"))
+
+    if want("38"):
+        # 38: the demo run a102dd84: tick and tie fails on the first final answer ("11 vendors"), passes on the rewrite
+        src = j("raw3", "t11-tieout-11.jpg")
+        rows = crop(src, (282, 692, 985, 788), 0.95, [
+            (360, 693, 632, 714, "1", "x=660"),
+            (360, 765, 632, 786, "2", "x=660"),
+        ])
+        attrs = crop(src, (1028, 330, 1425, 372), 1.55)
+        attrs2 = crop(src, (1028, 575, 1425, 685), 1.55, [(1030, 640, 1200, 662, "3", "right")])
+        figure("Tick and tie in the demo run: one number no tool returned",
+               [("Step 11 and step 12: the two tie-out spans", rows),
+                ("The first ledger.tie_out span (a725b81d93832354), attributes", vjoin([attrs, attrs2]))],
+                "The first final answer (1) said \"141 transactions across 11 vendors\". No tool returned 11 (the "
+                "workbook has 10 vendors), so untraced: 11 (3), the span failed and the answer went back once. The "
+                "rewrite (2) dropped the count and passed.",
+               os.path.join(dst, "38-demo-tieout-sends-answer-back.jpg"))
+
     if want("37"):
         # 37: the demo run's waterfall in Sentry, cropped to verify (fails) -> review -> re-map -> verify (passes).
         # Two captures of the same trace at different scroll positions; the right-hand span panel (and the cursor in
@@ -290,7 +326,7 @@ def main(shots, stills, dst, only=""):
         figure("The demo run in Sentry: verify fails, the model re-maps, verify passes",
                [("Trace header (release 0.5.0, 81 spans, 19.47 min)", head),
                 ("Step 7: verify and its review", first),
-                ("Steps 8 to 10 (refused calls and backoffs before them left out)", second)],
+                ("Steps 8 to 10 (cropped: earlier refused calls are left out)", second)],
                 "verify_workbook (1) returns ok: false and its ledger.review child (2) fails (span status error; its yellow icon "
                 "is the warning issue the review opened): the draft "
                 "is not published. The model re-maps with set_vendor_map (3); the second verify_workbook (4) passes "
