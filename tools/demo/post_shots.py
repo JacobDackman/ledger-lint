@@ -291,7 +291,8 @@ def main(shots, stills, dst, only=""):
                [("Trace header (release 0.5.0, 81 spans, 19.47 min)", head),
                 ("Step 7: verify and its review", first),
                 ("Steps 8 to 10 (refused calls and backoffs before them left out)", second)],
-                "verify_workbook (1) returns ok: false and its ledger.review child (2) carries a warning: the draft "
+                "verify_workbook (1) returns ok: false and its ledger.review child (2) fails (span status error; its yellow icon "
+                "is the warning issue the review opened): the draft "
                 "is not published. The model re-maps with set_vendor_map (3); the second verify_workbook (4) passes "
                 "and publishes. Each gen_ai.chat row is a model call; ledger.backoff rows are waits after refused calls.",
                os.path.join(dst, "37-demo-trace-waterfall.jpg"))
