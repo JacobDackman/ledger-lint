@@ -8,7 +8,7 @@ and keeps an **audit trail made of Sentry spans**.
 
 ## Start here (judges)
 
-* **No install:** the replay page opens on the run the post demos, trace `a102dd84`:
+* **No install:** the trace viewer (a static copy of the Sentry traces) opens on the run the post demos, trace `a102dd84`:
   [jacobdackman.github.io/ledger-lint/#run=a102dd84](https://jacobdackman.github.io/ledger-lint/#run=a102dd84).
   Step 7 is the review blocking the first draft; the *Audit trail* panel below it is the published workbook's sheet,
   and clicking a span ID there selects that span in the timeline. (The workbook's own links point into my Sentry org,
@@ -33,7 +33,7 @@ and `ledger.backoff` (a wait after the API answered 503 or 429).
 [`demo-loop.gif`](docs/shots/demo-loop.gif), cut by `tools/demo/make_loop.sh`): one live v0.5 run,
 trace `a102dd84`, from the terminal recording to the Sentry trace to the published workbook in LibreOffice and back
 to the span a cell links to. Only captions, boxes and crops are added; `tools/demo/` has the scripts that render it.
-The replay page is `docs/index.html` (GitHub Pages serves `docs/` on `main`).
+The trace viewer is `docs/index.html` (GitHub Pages serves `docs/` on `main`).
 
 ## Four controls borrowed from accounting
 
@@ -211,7 +211,7 @@ python data/make_messy.py --seed 403 --refund approved --reversal approved --ful
 python eval/independent_check.py --compare eval/results/holdout4*.jsonl   # second scorer, shares no code with the agent
 python eval/report.py eval/results/*.jsonl
 python eval/post_numbers.py           # every number used in the write-up, with its definition
-python eval/export_replay.py eval/results/*.jsonl -- @eval/replay_cards.txt   # rebuilds docs/data.js (replay page)
+python eval/export_replay.py eval/results/*.jsonl -- @eval/replay_cards.txt   # rebuilds docs/data.js (trace viewer)
 ```
 
 The harness imports each release unmodified and only observes it (it wraps the model client, `sentry_sdk.start_span`,
@@ -219,7 +219,7 @@ The harness imports each release unmodified and only observes it (it wraps the m
 `LEDGER_RECORD_CAST=1` to also record each run's terminal (`runs/<run>/terminal.cast`, asciicast v2).
 `LEDGER_RUN_TIMEOUT` (default 3600 s) stops a run that hangs; a stopped run is still recorded, as a timeout.
 Every attempt is kept, crashed or not: `eval/results/*.jsonl` has one line per run, `runs/<run>/` its events, its
-input file and, where recorded, its terminal (workbooks are not committed, except three the replay page's Audit
+input file and, where recorded, its terminal (workbooks are not committed, except three the trace viewer's Audit
 trail panel shows: the demo run's in `runs/ablation5-v0.5-h203i2-gemma-norule-r2/`, the clean experiment's
 both-warnings-off run in `runs/exp6-v0.6-h205i3-gemma-norule-fixoff-tripoff-r3/` and held-out D's owner-approved
 exceptions run in `runs/holdout4-v0.6-h403m-gemma-r1/`). Three held-out B attempts reused a run name, so their folder holds the later attempt; `eval/report.py`
