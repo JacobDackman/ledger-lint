@@ -354,8 +354,9 @@ def perf():
         t = (r.get("trace_id") or "")[:12]
         if t in per and per[t]["tokens"]:
             rate[short(r.get("model"))][0] += per[t]["cost"]; rate[short(r.get("model"))][1] += per[t]["tokens"]
-    print("| Release · model | Runs | API killed it | Tokens / run | Time p50 / p95 | Cost / run | Correct workbook | Blocked, then fixed | Published nothing | Wrong workbook left |")
-    print("|---|---|---|---|---|---|---|---|---|---|")
+    print("| Release, model | Runs (API killed) | Tokens / run | Time p50 / p95 | Cost / run | Correct workbook | Blocked, then fixed | Published nothing | Wrong workbook left |")
+    print("|---|---|---|---|---|---|---|---|---|")
+    tm = lambda a, b: f"{a:.0f} / {b:.0f} s" if b < 120 else f"{a / 60:.1f} / {b / 60:.1f} min"
     for v in ("0.4", "0.5", "0.6"):
         for m in ("Flash-Lite", "Gemma 4 31B"):
             rs = [r for r in runs if r["version"] == v and short(r.get("model")) == m]
@@ -372,9 +373,9 @@ def perf():
             notdone = sum(1 for r in rs if r["finished"] and r.get("done") is False and not r["published"])
             wrong = sum(1 for r in rs if r["published"] and not r["correct"]) if v != "0.4" else \
                 sum(1 for r in rs if r.get("income_hidden"))
-            print(f"| v{v} · {m} | {len(rs)} | {len(rs) - len(fin)} | {st.mean(r['total_tokens'] for r in fin):,.0f} | "
-                  f"{pct([r['wall_s'] for r in fin], .5):.0f} s / {pct([r['wall_s'] for r in fin], .95):.0f} s | "
-                  f"${st.mean(costs):.4f}{est} | {sum(r['correct'] for r in rs)} | {'n/a (warns)' if fixed is None else fixed} | "
+            print(f"| v{v} {m.replace(' 31B', '')} | {len(rs)} ({len(rs) - len(fin)}) | {st.mean(r['total_tokens'] for r in fin):,.0f} | "
+                  f"{tm(pct([r['wall_s'] for r in fin], .5), pct([r['wall_s'] for r in fin], .95))} | "
+                  f"${st.mean(costs):.4f}{est} | {sum(r['correct'] for r in rs)} | {'n/a' if fixed is None else fixed} | "
                   f"{notdone} | {wrong} |")
 
 
