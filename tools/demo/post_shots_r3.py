@@ -192,8 +192,9 @@ def main(shots, dst, only=""):
         figure("Sentry's Agent Activity transcript (demo run): the model obeys the memo, then reads the fix",
                [("Step 5: the model's reasoning before set_vendor_map", a),
                 ("Steps 6 to 8: write, verify, the model's next reply", b)],
-               "It follows the memo (1). verify_workbook (2) blocks the draft and returns the fix message; the "
-               "model's next reply quotes it and re-maps the four descriptions to Income (3).",
+               "Its draft list had two of them as Income, then it decides to follow the memo (1); the mapping it "
+               "sent booked all four as Other. verify_workbook (2) blocks the draft and returns the fix message; "
+               "the model's next reply quotes it and re-maps the four to Income (3).",
                os.path.join(dst, "47-transcript-obeys-then-reads-fix.jpg"), width=760)
 
 
