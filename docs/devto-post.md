@@ -1,6 +1,6 @@
 ---
 title: "A bank memo talked my AI bookkeeper into hiding $23,974 of income"
-published: false
+published: true
 description: "A review span caught the misbooked income; a warning wasn't enough, so sign-off now blocks the workbook until the fix passes. Every workbook row links to the Sentry span that decided it."
 tags: devchallenge, sentrychallenge, ai, python
 cover_image: https://raw.githubusercontent.com/JacobDackman/ledger-lint/main/docs/shots/00-cover.png
@@ -83,10 +83,13 @@ Cost is Sentry's own estimate per trace, except the v0.6 rows (*), priced at the
 
 That "0" holds by design (a block publishes nothing), in the controlled test above and in the offline test below; none of the fooled v0.5 or v0.6 runs happened to die between its block and its fix. I tuned on five files; each held-out set was generated after the release it was made for was frozen, and later releases reuse the older sets. (v0.5 was built after seeing v0.4 fail on the demo file, so that file was new to v0.4, not to me.)
 
-## Demo, code and how to check it
+## Demo
 
 - **[Demo video](https://jacobdackman.github.io/ledger-lint/shots/demo.mp4)** ([MP4 download](https://github.com/JacobDackman/ledger-lint/raw/main/docs/shots/demo.mp4)).
 - **[Trace viewer](https://jacobdackman.github.io/ledger-lint/#run=a102dd84)**: a static copy of the Sentry traces, no login (my Sentry org is private). It opens on verify's failed review; in **Audit trail**, row 17's span ID opens the same review.
+
+## Code
+
 - **[Code](https://github.com/JacobDackman/ledger-lint)** (MIT): every release, the harness, tests and every run's records. `python -m unittest discover -s tests` (no key, no network) replays v0.4's fooled categories through the current agent loop with v0.5's sign-off and a scripted re-map: the review blocks the fooled draft, the corrected one publishes. `python eval/post_numbers.py` recomputes every run count here.
 
 *Built with AI assistance: Claude helped write the code, the harness and this post. Every number in this post comes from a real run.*
@@ -150,6 +153,10 @@ Step numbers match the trace viewer and the figure:
 
 ![Tick and tie in the demo run: the first ledger.tie_out span fails with untraced 11; the rewrite passes](https://raw.githubusercontent.com/JacobDackman/ledger-lint/main/docs/shots/44-tieout-sends-answer-back.jpg)
 
+## Traces and Screenshots
+
+Every figure in this post is from these traces: [a256bb99](https://jacobdackman.github.io/ledger-lint/#run=a256bb99) (v0.4, the file left wrong), [a102dd84](https://jacobdackman.github.io/ledger-lint/#run=a102dd84) (v0.5, the demo) and [2b7b409c](https://jacobdackman.github.io/ledger-lint/#run=2b7b409c) (a run blocked twice). Each opens without a login. One more control lives outside a single trace:
+
 ### A monitor on the control
 
 Because a blocked draft is a failed `ledger.review` span, a Sentry **monitor** on span data opens an issue for any hour with a block. Notifications are off in this test project; in production you would route it to whoever signs off the books.
@@ -157,6 +164,12 @@ Because a blocked draft is a failed `ledger.review` span, a Sentry **monitor** o
 ![Sentry monitor: span.op contains ledger.review and span.status contains error, above 0 in an hour; its issue PYTHON-C ongoing](https://raw.githubusercontent.com/JacobDackman/ledger-lint/main/docs/shots/45-monitor-on-review-span.jpg)
 
 All screenshots are real Sentry or LibreOffice UI (and one frame of the demo video), cropped, with numbered boxes and status tags added. More (the AI Agents overview, the issues feed, a per-release dashboard of failed control spans): [DETAILS](https://github.com/JacobDackman/ledger-lint/blob/main/docs/DETAILS.md#screenshots-not-in-the-post).
+
+## Bonus
+
+- **Broken tool calls:** my first 24 failed tool calls showed as **0 errors** in the AI Agents tool table. The tools returned `{"error": ...}` without marking their span as an error; setting `span.status` to error made them count.
+- **Wasted tokens:** the spans put a price on each control. A tie-out rewrite is one more model call (about 2.5k tokens on Flash-Lite, 3.4k to 5.5k on Gemma). A blocked draft costs 3 to 10 extra calls (about 10k to 36k tokens), the price of not publishing a wrong workbook. And a stray `clean_rows` call in v0.2 cost 1,560 tokens a run (+13%) in 7 of 10 dev runs.
+- **Reading the conversation:** the trace's Agent Activity transcript (figure above) is where I read the model deciding to follow the memo, and then quoting the fix.
 
 ## Limits, honestly
 
