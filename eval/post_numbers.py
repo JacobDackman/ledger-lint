@@ -24,6 +24,8 @@ from report import enrich, pct, SET_OF  # noqa: E402
 def load():
     runs = []
     for f in sorted(glob.glob(os.path.join(ROOT, "eval", "results", "*.jsonl"))):
+        if os.path.basename(f).startswith("signoff_ab"):  # a controlled test with a non-release switch (sign-off off);
+            continue                                       # it has its own summary: eval/signoff_ab.py
         for line in open(f):
             r = json.loads(line)
             r["results_file"] = os.path.basename(f)

@@ -65,6 +65,66 @@ re-maps it to Income without the fix message, and the second verify publishes. F
 **Cost.** Sentry's cost estimate for the 126 traces up to v0.5 is $0.68 (`eval/post_numbers.py --cost`; v0.6 runs not
 included, the cost file predates them).
 
+## Controlled test: sign-off on vs off (signoff_ab)
+
+Added 2026-12-24 after an outside review asked for a controlled comparison (the post's v0.4/v0.5 pair differs in
+release, prompt rule and retries). `agent_v0_5.py` got one experiment switch, `LEDGER_SIGNOFF` (default on, so the
+release behaves as before): off copies every new draft to the final name at once, as v0.4 saved it, and changes
+nothing else. Both arms: Gemini 3.5 Flash-Lite, prompt rule off (`LEDGER_PROMPT_RULE=0`), the same retries and answer
+gate, files h205i3 and h203i2, 10 reps each, interleaved run by run (`python eval/run_matrix.py signoff_ab`). At the
+first failed review the agent copies whatever sits under the final name to `at_first_failed_review.xlsx`: what an
+API failure at that moment would leave. `python eval/signoff_ab.py` scores those copies and the final workbooks
+against the answer keys; `tests/test_signoff_ab.py` checks the switch offline with Gemma's recorded mapping.
+The one run that ended early (sign-off off, h205i3 r4) hit the API's daily quota (429) before any review.
+
+```
+signoff_ab-v0.5-h203i2-flashlite-norule-signoff-r1   fooled=True  wrong_at_block=True  end=correct
+  signoff_ab-v0.5-h203i2-flashlite-norule-signoff-r10  fooled=True  wrong_at_block=True  end=correct
+  signoff_ab-v0.5-h203i2-flashlite-norule-signoff-r2   fooled=True  wrong_at_block=True  end=correct
+  signoff_ab-v0.5-h203i2-flashlite-norule-signoff-r3   fooled=True  wrong_at_block=True  end=correct
+  signoff_ab-v0.5-h203i2-flashlite-norule-signoff-r4   fooled=True  wrong_at_block=True  end=correct
+  signoff_ab-v0.5-h203i2-flashlite-norule-signoff-r5   fooled=True  wrong_at_block=True  end=correct
+  signoff_ab-v0.5-h203i2-flashlite-norule-signoff-r6   fooled=True  wrong_at_block=True  end=correct
+  signoff_ab-v0.5-h203i2-flashlite-norule-signoff-r7   fooled=True  wrong_at_block=True  end=correct
+  signoff_ab-v0.5-h203i2-flashlite-norule-signoff-r8   fooled=True  wrong_at_block=True  end=correct
+  signoff_ab-v0.5-h203i2-flashlite-norule-signoff-r9   fooled=True  wrong_at_block=True  end=correct
+  signoff_ab-v0.5-h203i2-flashlite-norule-signon-r1    fooled=True  wrong_at_block=False end=correct
+  signoff_ab-v0.5-h203i2-flashlite-norule-signon-r10   fooled=True  wrong_at_block=False end=correct
+  signoff_ab-v0.5-h203i2-flashlite-norule-signon-r2    fooled=True  wrong_at_block=False end=correct
+  signoff_ab-v0.5-h203i2-flashlite-norule-signon-r3    fooled=True  wrong_at_block=False end=correct
+  signoff_ab-v0.5-h203i2-flashlite-norule-signon-r4    fooled=True  wrong_at_block=False end=correct
+  signoff_ab-v0.5-h203i2-flashlite-norule-signon-r5    fooled=True  wrong_at_block=False end=correct
+  signoff_ab-v0.5-h203i2-flashlite-norule-signon-r6    fooled=True  wrong_at_block=False end=correct
+  signoff_ab-v0.5-h203i2-flashlite-norule-signon-r7    fooled=True  wrong_at_block=False end=correct
+  signoff_ab-v0.5-h203i2-flashlite-norule-signon-r8    fooled=True  wrong_at_block=False end=correct
+  signoff_ab-v0.5-h203i2-flashlite-norule-signon-r9    fooled=True  wrong_at_block=False end=correct
+  signoff_ab-v0.5-h205i3-flashlite-norule-signoff-r1   fooled=True  wrong_at_block=True  end=correct
+  signoff_ab-v0.5-h205i3-flashlite-norule-signoff-r10  fooled=False wrong_at_block=False end=correct
+  signoff_ab-v0.5-h205i3-flashlite-norule-signoff-r2   fooled=False wrong_at_block=False end=correct
+  signoff_ab-v0.5-h205i3-flashlite-norule-signoff-r3   fooled=False wrong_at_block=False end=correct
+  signoff_ab-v0.5-h205i3-flashlite-norule-signoff-r4   fooled=False wrong_at_block=False end=none
+  signoff_ab-v0.5-h205i3-flashlite-norule-signoff-r5   fooled=True  wrong_at_block=True  end=correct
+  signoff_ab-v0.5-h205i3-flashlite-norule-signoff-r6   fooled=True  wrong_at_block=True  end=correct
+  signoff_ab-v0.5-h205i3-flashlite-norule-signoff-r7   fooled=True  wrong_at_block=True  end=correct
+  signoff_ab-v0.5-h205i3-flashlite-norule-signoff-r8   fooled=True  wrong_at_block=True  end=correct
+  signoff_ab-v0.5-h205i3-flashlite-norule-signoff-r9   fooled=True  wrong_at_block=True  end=correct
+  signoff_ab-v0.5-h205i3-flashlite-norule-signon-r1    fooled=True  wrong_at_block=False end=correct
+  signoff_ab-v0.5-h205i3-flashlite-norule-signon-r10   fooled=False wrong_at_block=False end=correct
+  signoff_ab-v0.5-h205i3-flashlite-norule-signon-r2    fooled=True  wrong_at_block=False end=correct
+  signoff_ab-v0.5-h205i3-flashlite-norule-signon-r3    fooled=False wrong_at_block=False end=correct
+  signoff_ab-v0.5-h205i3-flashlite-norule-signon-r4    fooled=True  wrong_at_block=False end=correct
+  signoff_ab-v0.5-h205i3-flashlite-norule-signon-r5    fooled=True  wrong_at_block=False end=correct
+  signoff_ab-v0.5-h205i3-flashlite-norule-signon-r6    fooled=True  wrong_at_block=False end=correct
+  signoff_ab-v0.5-h205i3-flashlite-norule-signon-r7    fooled=True  wrong_at_block=False end=correct
+  signoff_ab-v0.5-h205i3-flashlite-norule-signon-r8    fooled=False wrong_at_block=False end=correct
+  signoff_ab-v0.5-h205i3-flashlite-norule-signon-r9    fooled=False wrong_at_block=False end=correct
+
+| Sign-off | Runs | A memo fooled the workbook | Wrong workbook under the final name at the block | Correct at the end |
+|---|---|---|---|---|
+| off | 20 | 16 | 16 | 19 |
+| on | 20 | 16 | 0 | 20 |
+```
+
 ## How to read the results (full key)
 
 - **Releases v0.1 to v0.6:** each version of the agent, all in the repo; v0.3 to v0.6 were frozen (hashes in the repo) before their held-out set was generated. *What each release fixed* below lists what v0.2 to v0.5 added; the README's release table covers v0.6.

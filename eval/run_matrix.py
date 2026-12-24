@@ -15,6 +15,7 @@
     python eval/run_matrix.py smoke6     # 0.6 once on a tuning file, before the freeze
     python eval/run_matrix.py exp6       # 0.6, prompt rule off, 2x2: review fix message on/off x tripwire warning on/off
     python eval/run_matrix.py holdout4   # frozen 0.6 on held-out set D (generated after the 0.6 freeze)
+    python eval/run_matrix.py signoff_ab # 0.5 with sign-off on vs off, everything else equal (Flash-Lite, rule off)
 Set LEDGER_RECORD_CAST=1 to also record each run's terminal to runs/<run>/terminal.cast (asciicast v2).
 """
 import json, os, subprocess, sys, time
@@ -77,7 +78,15 @@ PLANS["exp6r"] = [("0.6", EXP6_FILE, GEMMA, (6, 6), {**EXP6[c], **LONG_WAIT}) fo
 HOLDOUT4 = ["h401", "h402", "h403m", "h404m", "h405i6", "h406mi7"]
 PLANS["holdout4"] = ([("0.6", f, None, (rep, rep)) for rep in (1, 2) for f in HOLDOUT4]
                      + [("0.6", f, GEMMA, (rep, rep), LONG_WAIT) for rep in (1, 2) for f in HOLDOUT4])
-ENV_OF = {"exp6r": "exp6", "exp6": "exp6", "smoke6": "dev", "holdout2r": "holdout2", "holdout2fl": "holdout2", "gate5": "holdout2", "ablation5": "holdout2", "ablation5fl": "holdout2", "smoke5": "dev",
+# signoff_ab (2026-12-23, after an outside review asked for a controlled comparison): the v0.5 code twice, sign-off
+# on and off (LEDGER_SIGNOFF), nothing else different: same model (Flash-Lite), files, prompt (rule off, so memos
+# fool the model often), retries and gate. Interleaved rep by rep. The agent copies whatever sits under the final
+# name at the first failed review to at_first_failed_review.xlsx: what an API failure at that moment would leave.
+SAB_FILES = ["h205i3", "h203i2"]
+SAB = {c: {"LEDGER_PROMPT_RULE": "0", "LEDGER_SIGNOFF": "1" if c == "signon" else "0", "LEDGER_EXPERIMENT": f"sab-{c}"}
+       for c in ("signon", "signoff")}
+PLANS["signoff_ab"] = [("0.5", f, None, (rep, rep), env) for rep in range(1, 11) for f in SAB_FILES for env in SAB.values()]
+ENV_OF = {"signoff_ab": "signoff-ab", "exp6r": "exp6", "exp6": "exp6", "smoke6": "dev", "holdout2r": "holdout2", "holdout2fl": "holdout2", "gate5": "holdout2", "ablation5": "holdout2", "ablation5fl": "holdout2", "smoke5": "dev",
           "dev5": "dev"}
 
 
