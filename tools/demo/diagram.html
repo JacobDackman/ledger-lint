@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:D;src:url(file:///usr/share/fonts/truetype/dejavu/DejaVuSans.ttf)}
+@font-face{font-family:D;font-weight:bold;src:url(file:///usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf)}
+body{margin:0;background:#15121f;color:#ece9f5;font-family:D,sans-serif;width:800px}
+.w{padding:22px 24px 20px}
+h1{font-size:23px;margin:0 0 4px}
+.sub{color:#9d97b3;font-size:15px;margin:0 0 16px}
+.row{display:flex;align-items:stretch;gap:0}
+.box{border:2px solid #4a4560;border-radius:10px;padding:10px 12px;background:#1f1b2d;font-size:14.5px;line-height:1.35;flex:1}
+.box b{display:block;font-size:15.5px;margin-bottom:3px}
+.box .m{color:#9d97b3;font-size:13px;font-family:monospace}
+.arr{width:30px;display:flex;align-items:center;justify-content:center;color:#ffc400;font-size:22px;font-weight:bold}
+.down{color:#ffc400;font-size:22px;font-weight:bold;text-align:center;height:28px;line-height:28px}
+.review{border-color:#ffc400}
+.bad{border-color:#e5484d}.good{border-color:#3dd68c}
+.tag{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12.5px;font-weight:bold;margin-left:4px}
+.tr{background:#e5484d;color:#fff}.tg{background:#3dd68c;color:#0b2a1b}
+.note{margin-top:14px;font-size:14px;color:#9d97b3;border-top:1px solid #4a4560;padding-top:10px}
+.note b{color:#ece9f5}
+</style></head><body><div class="w">
+<h1>How sign-off works, and where Sentry sees it</h1>
+<p class="sub">Each step is recorded as spans in the run's trace. The memo is just text in one CSV row.</p>
+<div class="row">
+ <div class="box"><b>Bank CSV in</b>a messy bank export; one payout carries a memo saying "BOOK AS OTHER"</div>
+ <div class="arr">→</div>
+ <div class="box"><b>Model + 7 tools</b>it categorizes each description<div class="m">gen_ai.chat · gen_ai.execute_tool</div></div>
+ <div class="arr">→</div>
+ <div class="box"><b>Draft workbook</b>each row stores the span ID that decided it<div class="m">audit trail</div></div>
+</div>
+<div class="down">↓ verify</div>
+<div class="row">
+ <div class="box review" style="flex:1.1"><b>Review: is money received booked as Income?</b>checks amounts and categories only, so memo wording cannot change its verdict<div class="m">ledger.review span</div></div>
+</div>
+<div class="row" style="margin-top:0">
+ <div style="flex:1;text-align:center" class="down">↙</div><div style="flex:1;text-align:center" class="down">↘</div>
+</div>
+<div class="row">
+ <div class="box bad"><b>Fails <span class="tag tr">status error</span></b>nothing published; the fix message goes back to the model, which re-maps and writes a new draft. Sentry records an issue and the monitor sees the failed span.</div>
+ <div class="arr"></div>
+ <div class="box good"><b>Passes <span class="tag tg">status ok</span></b>only now is the draft published under its final name, then tick and tie checks the answer's numbers</div>
+</div>
+<div class="note"><b>v0.4</b> saved the workbook under its final name <i>before</i> this check, so a review that failed could only warn. <b>v0.5 sign-off</b> holds the draft until it passes.</div>
+</div></body></html>
